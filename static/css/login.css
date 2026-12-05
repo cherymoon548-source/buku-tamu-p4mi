@@ -1,0 +1,163 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+}
+
+body {
+    background: linear-gradient(-45deg, #fffdf5, #fff3c4, #ffffff, #fde68a);
+    background-size: 300% 300%;
+    animation: bgShift 10s ease infinite;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: #181c24;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Animasi Background Jelas */
+.bg-shapes {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.bg-shapes span {
+    position: absolute;
+    display: block;
+    border-radius: 50%;
+    animation: floatShapes 10s infinite ease-in-out;
+}
+
+.bg-shapes span:nth-child(1) { width: 170px; height: 170px; background: rgba(255, 208, 0, 0.42); top: 6%; left: 4%; animation-duration: 8s; }
+.bg-shapes span:nth-child(2) { width: 240px; height: 240px; border: 4px solid rgba(245, 166, 0, 0.4); bottom: 8%; right: 5%; animation-duration: 11s; }
+.bg-shapes span:nth-child(3) { width: 100px; height: 100px; background: rgba(245, 158, 11, 0.32); border-radius: 25%; top: 55%; left: 10%; animation-duration: 9s; }
+.bg-shapes span:nth-child(4) { width: 130px; height: 130px; background: rgba(255, 212, 38, 0.45); top: 12%; right: 16%; animation-duration: 7.5s; }
+.bg-shapes span:nth-child(5) { width: 85px; height: 85px; border: 3px solid rgba(217, 119, 6, 0.42); border-radius: 26%; bottom: 18%; left: 42%; animation-duration: 10s; }
+.bg-shapes span:nth-child(6) { width: 210px; height: 210px; background: radial-gradient(circle, rgba(255, 200, 0, 0.4), transparent 70%); bottom: -30px; left: 22%; animation-duration: 12s; }
+
+.auth-container {
+    width: 100%;
+    max-width: 940px;
+    position: relative;
+    z-index: 2;
+}
+
+.auth-card {
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    border-radius: 24px;
+    box-shadow: 0 24px 60px rgba(180, 128, 0, 0.16), 0 4px 16px rgba(0, 0, 0, 0.04);
+    border: 1px solid rgba(245, 184, 0, 0.32);
+    display: flex;
+    overflow: hidden;
+    min-height: 550px;
+    animation: cardFadeUp 0.55s ease-out;
+}
+
+.brand-panel {
+    flex: 1;
+    background: linear-gradient(145deg, #ffd426 0%, #ffb300 55%, #e69500 100%);
+    color: #181c24;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 42px;
+    position: relative;
+    overflow: hidden;
+}
+
+.brand-panel::before {
+    content: '';
+    position: absolute;
+    width: 240px;
+    height: 240px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.26);
+    top: -65px;
+    right: -65px;
+    animation: floatPanel 7s ease-in-out infinite alternate;
+}
+
+.brand-panel::after {
+    content: '';
+    position: absolute;
+    width: 170px;
+    height: 170px;
+    border-radius: 50%;
+    background: rgba(24, 28, 36, 0.08);
+    bottom: -45px;
+    left: -35px;
+    animation: floatPanel 9s ease-in-out infinite alternate-reverse;
+}
+
+.brand-left { clip-path: polygon(0 0, 90% 0, 100% 50%, 90% 100%, 0 100%); }
+.brand-right { clip-path: polygon(10% 0, 100% 0, 100% 100%, 10% 100%, 0 50%); }
+
+.brand-content { position: relative; z-index: 2; }
+.brand-content h1 { font-size: 2.3rem; line-height: 1.2; margin-bottom: 16px; font-weight: 800; letter-spacing: -0.5px; color: #181c24; }
+.brand-content p { font-size: 0.95rem; color: #2c2f36; font-weight: 500; line-height: 1.6; background: rgba(255, 255, 255, 0.45); padding: 12px 16px; border-radius: 12px; }
+
+.form-panel {
+    flex: 1.15;
+    padding: 46px 42px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.92);
+}
+
+.login-header { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.user-badge { width: 42px; height: 42px; background: linear-gradient(135deg, #fff3c4, #fde047); border: 2px solid #f5b800; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+.form-panel h2 { color: #181c24; font-size: 1.75rem; font-weight: 800; }
+.subtitle { color: #6b7280; font-size: 0.9rem; margin-bottom: 22px; }
+
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; font-size: 0.84rem; font-weight: 700; color: #374151; margin-bottom: 6px; }
+.form-group input { width: 100%; padding: 12px 15px; border: 1.5px solid #e5e7eb; border-radius: 12px; font-size: 0.93rem; background: #fafafa; outline: none; transition: all 0.2s; }
+.form-group input:focus { background: #ffffff; border-color: #f5a600; box-shadow: 0 0 0 4px rgba(245, 166, 0, 0.16); }
+
+.btn-auth {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, #ffd000 0%, #f5a600 100%);
+    color: #181c24;
+    border: none;
+    border-radius: 12px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+    margin-top: 8px;
+    box-shadow: 0 8px 20px rgba(245, 166, 0, 0.28);
+    transition: all 0.2s;
+}
+.btn-auth:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(245, 166, 0, 0.36); }
+
+.switch-link { margin-top: 20px; text-align: center; font-size: 0.88rem; color: #6b7280; }
+.switch-link a { color: #c27d00; font-weight: 700; text-decoration: none; }
+.switch-link a:hover { text-decoration: underline; }
+
+.alert { padding: 11px 14px; border-radius: 12px; font-size: 0.86rem; font-weight: 600; margin-bottom: 16px; }
+.alert-danger { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.alert-success { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+.alert-warning { background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+
+@keyframes bgShift { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes floatShapes { 0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); } 50% { transform: translate(45px, -55px) rotate(110deg) scale(1.12); } }
+@keyframes floatPanel { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(-25px, 25px) scale(1.1); } }
+@keyframes cardFadeUp { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: translateY(0); } }
+
+@media (max-width: 768px) {
+    .auth-card { flex-direction: column; border-radius: 20px; }
+    .brand-left, .brand-right { clip-path: none; padding: 32px 24px; text-align: center; }
+    .brand-right { order: -1; }
+    .form-panel { padding: 32px 24px; }
+}

@@ -1,0 +1,91 @@
+.welcome-banner {
+    background: linear-gradient(135deg, #ffd426 0%, #f5a600 100%);
+    color: #181c24;
+    border-radius: 20px;
+    padding: 28px 30px;
+    margin-bottom: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 12px 28px rgba(245, 166, 0, 0.24);
+}
+
+.welcome-banner::before {
+    content: '';
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.45);
+    left: 42%;
+    bottom: -45px;
+    pointer-events: none;
+    animation: bannerFloat 8s ease-in-out infinite alternate;
+}
+
+.welcome-banner::after {
+    content: '';
+    position: absolute;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.24);
+    right: -30px;
+    top: -40px;
+    pointer-events: none;
+    animation: bannerFloat 6s ease-in-out infinite alternate-reverse;
+}
+
+.welcome-banner h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+    letter-spacing: -0.3px;
+    position: relative;
+    z-index: 2;
+}
+
+.welcome-banner p {
+    font-size: 0.94rem;
+    color: #2f333b;
+    font-weight: 500;
+    position: relative;
+    z-index: 2;
+}
+
+.quick-actions {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.badge-status {
+    padding: 8px 16px;
+    border-radius: 30px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    background: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    position: relative;
+    z-index: 2;
+}
+
+.badge-lengkap {
+    color: #047857;
+    border: 1.5px solid #a7f3d0;
+}
+
+.badge-belum {
+    color: #b45309;
+    border: 1.5px solid #fde68a;
+}
+
+@keyframes bannerFloat {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-22px, 14px) scale(1.12); }
+}

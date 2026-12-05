@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Detail Tamu - Buku Tamu P4MI{% endblock %}
+{% block page_title %}Detail Data Tamu{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 14px;">
+    <a href="{{ url_for('admin_data_tamu') }}" class="btn btn-warning btn-sm">← Kembali ke Data Tamu</a>
+</div>
+
+<div class="card">
+    <div class="card-title">Biodata Lengkap: {{ tamu.nama }}</div>
+    <div class="detail-grid">
+        <div class="detail-item"><label>NIK</label><span>{{ tamu.nik }}</span></div>
+        <div class="detail-item"><label>Nama Lengkap</label><span>{{ tamu.nama }}</span></div>
+        <div class="detail-item"><label>Jenis Kelamin</label><span>{{ tamu.jenis_kelamin|capitalize }}</span></div>
+        <div class="detail-item"><label>Tempat, Tanggal Lahir</label><span>{{ tamu.tempat_lahir }}, {{ tamu.tanggal_lahir }}</span></div>
+        <div class="detail-item"><label>No. HP / WhatsApp</label><span>{{ tamu.no_hp }}</span></div>
+        <div class="detail-item"><label>Pendidikan</label><span>{{ tamu.nama_pendidikan if tamu.nama_pendidikan else '-' }}</span></div>
+        <div class="detail-item"><label>Profesi</label><span>{{ tamu.nama_profesi if tamu.nama_profesi else '-' }}</span></div>
+        <div class="detail-item"><label>Negara Tujuan</label><span>{{ tamu.nama_negara if tamu.nama_negara else '-' }}</span></div>
+        <div class="detail-item" style="grid-column: 1 / -1;"><label>Alamat</label><span>{{ tamu.alamat }}</span></div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">Riwayat Kunjungan Tamu Ini</div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Tanggal</th>
+                    <th>Jam Datang</th>
+                    <th>Keperluan</th>
+                    <th>Petugas</th>
+                    <th>Catatan</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for k in riwayat %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ k.tanggal }}</td>
+                    <td>{{ k.jam_datang }}</td>
+                    <td>{{ k.keperluan }}</td>
+                    <td>{{ k.petugas if k.petugas else '-' }}</td>
+                    <td>{{ k.catatan if k.catatan else '-' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align:center; color:#777;">Tamu ini belum memiliki riwayat kunjungan.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

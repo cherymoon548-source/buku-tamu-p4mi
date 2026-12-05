@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Master Pendidikan - Buku Tamu P4MI{% endblock %}
+{% block page_title %}Master Data Pendidikan{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="master-layout">
+    <div class="card">
+        <div class="card-title">Tambah Pendidikan</div>
+        <form action="{{ url_for('admin_pendidikan') }}" method="POST">
+            <div class="form-group">
+                <label for="nama_pendidikan">Jenjang Pendidikan</label>
+                <input type="text" id="nama_pendidikan" name="nama_pendidikan" placeholder="Contoh: SMA / SMK" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Tambah Pendidikan</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Daftar Pendidikan</div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Jenjang Pendidikan</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in list_pendidikan %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            <form action="{{ url_for('admin_edit_pendidikan', id=p.id) }}" method="POST" class="inline-form">
+                                <input type="text" name="nama_pendidikan" value="{{ p.nama_pendidikan }}" class="inline-input" style="width:180px;" required>
+                                <button type="submit" class="btn btn-warning btn-sm">Ubah</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form action="{{ url_for('admin_hapus_pendidikan', id=p.id) }}" method="POST" onsubmit="return confirm('Hapus data pendidikan ini?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align:center;">Data pendidikan kosong.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

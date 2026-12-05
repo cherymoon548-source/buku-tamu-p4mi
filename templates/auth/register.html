@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Sekarang - Buku Tamu P4MI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+    <div class="bg-shapes">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="brand-panel brand-left">
+                <div class="brand-content">
+                    <h1>Buat Akun<br>Buku Tamu P4MI</h1>
+                    <p>Ingat Email dan Password yang Anda daftarkan di sini. Akun akan diverifikasi oleh Pengelola sebelum digunakan untuk Login.</p>
+                </div>
+            </div>
+
+            <div class="form-panel">
+                <h2>Daftar Sekarang</h2>
+                <p class="subtitle">Buat akun User baru &amp; tunggu persetujuan Pengelola</p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('register') }}" method="POST">
+                    <div class="form-group">
+                        <label for="nama">Nama Lengkap</label>
+                        <input type="text" id="nama" name="nama" placeholder="Masukkan nama lengkap" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="username">Username</label>
+                        <input type="text" id="username" name="username" placeholder="Buat username (tanpa spasi)" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email (@gmail.com)</label>
+                        <input type="email" id="email" name="email" placeholder="Contoh: nama@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password">Password (Ingat untuk Login nanti)</label>
+                        <input type="password" id="password" name="password" placeholder="Minimal 6 karakter" minlength="6" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="konfirmasi_password">Konfirmasi Password (Ketik Ulang)</label>
+                        <input type="password" id="konfirmasi_password" name="konfirmasi_password" placeholder="Ulangi password" minlength="6" required>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px; font-size:0.84rem; color:#374151;">
+                        <input type="checkbox" id="setuju" name="setuju" required style="width:auto; accent-color:#f5a600;">
+                        <label for="setuju" style="margin:0; cursor:pointer;">Saya siap menunggu verifikasi Pengelola dan mengingat Email &amp; Password saya.</label>
+                    </div>
+                    <button type="submit" class="btn-auth">Daftar Sekarang</button>
+                </form>
+
+                <p class="switch-link">
+                    Sudah disetujui &amp; punya akun? <a href="{{ url_for('login') }}">Login di sini</a><br>
+                    <a href="{{ url_for('index') }}" style="display:inline-block; margin-top:8px; color:#6b7280; font-weight:600;">← Kembali ke Halaman Selamat Datang</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

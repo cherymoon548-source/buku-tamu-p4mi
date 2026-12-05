@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block title %}Data Tamu - Buku Tamu P4MI{% endblock %}
+{% block page_title %}Data Tamu P4MI{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="toolbar">
+        <div class="card-title" style="margin-bottom:0; border:none; padding:0;">Daftar Tamu Terdaftar</div>
+        <form action="{{ url_for('admin_data_tamu') }}" method="GET" class="search-form">
+            <input type="text" name="q" value="{{ keyword }}" placeholder="Cari nama atau NIK...">
+            <button type="submit" class="btn btn-primary btn-sm">Cari</button>
+            {% if keyword %}
+                <a href="{{ url_for('admin_data_tamu') }}" class="btn btn-warning btn-sm">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>NIK</th>
+                    <th>Nama Lengkap</th>
+                    <th>No. HP</th>
+                    <th>Negara Tujuan</th>
+                    <th>Profesi</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in list_tamu %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ t.nik }}</td>
+                    <td><strong>{{ t.nama }}</strong></td>
+                    <td>{{ t.no_hp }}</td>
+                    <td>{{ t.nama_negara if t.nama_negara else '-' }}</td>
+                    <td>{{ t.nama_profesi if t.nama_profesi else '-' }}</td>
+                    <td>
+                        <div class="action-group">
+                            <a href="{{ url_for('admin_detail_tamu', id=t.id) }}" class="btn btn-info btn-sm">Detail</a>
+                            <form action="{{ url_for('admin_hapus_tamu', id=t.id) }}" method="POST" onsubmit="return confirm('Hapus data tamu ini beserta riwayat kunjungannya?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" style="text-align:center; color:#777;">Data tamu belum tersedia.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

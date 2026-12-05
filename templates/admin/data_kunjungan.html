@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% block title %}Data Kunjungan - Buku Tamu P4MI{% endblock %}
+{% block page_title %}Data Kunjungan Tamu{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="toolbar">
+        <div class="card-title" style="margin-bottom:0; border:none; padding:0;">Log Kunjungan Buku Tamu</div>
+        <form action="{{ url_for('admin_data_kunjungan') }}" method="GET" class="search-form">
+            <input type="date" name="tanggal" value="{{ filter_tanggal }}">
+            <input type="text" name="q" value="{{ keyword }}" placeholder="Cari nama tamu / keperluan...">
+            <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+            {% if keyword or filter_tanggal %}
+                <a href="{{ url_for('admin_data_kunjungan') }}" class="btn btn-warning btn-sm">Reset</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Tanggal & Jam</th>
+                    <th>Nama Tamu</th>
+                    <th>Keperluan</th>
+                    <th>Petugas & Catatan (Edit)</th>
+                    <th>Hapus</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for k in list_kunjungan %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ k.tanggal }}<br><small>{{ k.jam_datang }}</small></td>
+                    <td>
+                        <a href="{{ url_for('admin_detail_tamu', id=k.tamu_id) }}" style="color:#b88100; font-weight:700;">{{ k.nama_tamu }}</a>
+                        <br><small>{{ k.no_hp }}</small>
+                    </td>
+                    <td>{{ k.keperluan }}</td>
+                    <td>
+                        <form action="{{ url_for('admin_update_kunjungan', id=k.id) }}" method="POST" class="inline-form">
+                            <input type="text" name="petugas" value="{{ k.petugas if k.petugas else '' }}" placeholder="Nama petugas" class="inline-input">
+                            <input type="text" name="catatan" value="{{ k.catatan if k.catatan else '' }}" placeholder="Catatan" class="inline-input">
+                            <button type="submit" class="btn btn-primary btn-sm">Simpan</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form action="{{ url_for('admin_hapus_kunjungan', id=k.id) }}" method="POST" onsubmit="return confirm('Hapus catatan kunjungan ini?');">
+                            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align:center; color:#777;">Belum ada data kunjungan.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

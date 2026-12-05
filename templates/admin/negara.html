@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Master Negara - Buku Tamu P4MI{% endblock %}
+{% block page_title %}Master Data Negara{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="master-layout">
+    <div class="card">
+        <div class="card-title">Tambah Negara Tujuan</div>
+        <form action="{{ url_for('admin_negara') }}" method="POST">
+            <div class="form-group">
+                <label for="nama_negara">Nama Negara</label>
+                <input type="text" id="nama_negara" name="nama_negara" placeholder="Contoh: Taiwan" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Tambah Negara</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Daftar Negara</div>
+        <div class="table-responsive">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nama Negara</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for n in list_negara %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td>
+                            <form action="{{ url_for('admin_edit_negara', id=n.id) }}" method="POST" class="inline-form">
+                                <input type="text" name="nama_negara" value="{{ n.nama_negara }}" class="inline-input" style="width:180px;" required>
+                                <button type="submit" class="btn btn-warning btn-sm">Ubah</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form action="{{ url_for('admin_hapus_negara', id=n.id) }}" method="POST" onsubmit="return confirm('Hapus negara ini?');">
+                                <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" style="text-align:center;">Data negara kosong.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

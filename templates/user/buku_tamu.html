@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Isi Buku Tamu - Buku Tamu P4MI{% endblock %}
+{% block page_title %}Isi Buku Tamu{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">Form Kunjungan Tamu P4MI</div>
+    <p style="margin-bottom: 16px; color: #5b6d6d; font-size: 0.9rem;">
+        Mengisi sebagai: <strong>{{ tamu.nama }}</strong> (NIK: {{ tamu.nik }})
+    </p>
+
+    <form action="{{ url_for('user_buku_tamu') }}" method="POST">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="tanggal">Tanggal Kunjungan</label>
+                <input type="date" id="tanggal" name="tanggal" value="{{ today }}" required>
+            </div>
+            <div class="form-group">
+                <label for="jam_datang">Jam Datang</label>
+                <input type="time" id="jam_datang" name="jam_datang" value="{{ now_time }}" required>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="keperluan">Keperluan Kunjungan</label>
+            <input type="text" id="keperluan" name="keperluan" list="daftar-keperluan" placeholder="Ketik atau pilih keperluan Anda" required>
+            <datalist id="daftar-keperluan">
+                <option value="Konsultasi Penempatan CPMI">
+                <option value="Pembuatan ID CPMI">
+                <option value="Pengaduan / Perlindungan PMI">
+                <option value="Informasi Lowongan Kerja Luar Negeri">
+                <option value="Legalisir / Verifikasi Dokumen">
+            </datalist>
+        </div>
+
+        <div class="form-group">
+            <label for="catatan">Catatan Tambahan (Opsional)</label>
+            <textarea id="catatan" name="catatan" rows="3" placeholder="Tuliskan keterangan singkat jika ada..."></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Kirim Buku Tamu</button>
+    </form>
+</div>
+{% endblock %}

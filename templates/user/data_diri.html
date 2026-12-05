@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block title %}Data Diri - Buku Tamu P4MI{% endblock %}
+{% block page_title %}Data Diri Tamu{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">{{ 'Perbarui Biodata Tamu' if tamu else 'Lengkapi Biodata Tamu' }}</div>
+    <form action="{{ url_for('user_data_diri') }}" method="POST">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="nama">Nama Lengkap</label>
+                <input type="text" id="nama" name="nama" value="{{ tamu.nama if tamu else session.get('nama', '') }}" required>
+            </div>
+            <div class="form-group">
+                <label for="nik">NIK (16 Digit)</label>
+                <input type="text" id="nik" name="nik" maxlength="20" value="{{ tamu.nik if tamu else '' }}" placeholder="Contoh: 3201012345670001" required>
+            </div>
+            <div class="form-group">
+                <label for="jenis_kelamin">Jenis Kelamin</label>
+                <select id="jenis_kelamin" name="jenis_kelamin" required>
+                    <option value="">-- Pilih Jenis Kelamin --</option>
+                    <option value="laki-laki" {% if tamu and tamu.jenis_kelamin == 'laki-laki' %}selected{% endif %}>Laki-laki</option>
+                    <option value="perempuan" {% if tamu and tamu.jenis_kelamin == 'perempuan' %}selected{% endif %}>Perempuan</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="no_hp">Nomor HP / WhatsApp</label>
+                <input type="text" id="no_hp" name="no_hp" maxlength="15" value="{{ tamu.no_hp if tamu else '' }}" placeholder="08xxxxxxxxxx" required>
+            </div>
+            <div class="form-group">
+                <label for="tempat_lahir">Tempat Lahir</label>
+                <input type="text" id="tempat_lahir" name="tempat_lahir" value="{{ tamu.tempat_lahir if tamu else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="tanggal_lahir">Tanggal Lahir</label>
+                <input type="date" id="tanggal_lahir" name="tanggal_lahir" value="{{ tamu.tanggal_lahir if tamu else '' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="pendidikan_id">Pendidikan Terakhir</label>
+                <select id="pendidikan_id" name="pendidikan_id" required>
+                    <option value="">-- Pilih Pendidikan --</option>
+                    {% for p in list_pendidikan %}
+                        <option value="{{ p.id }}" {% if tamu and tamu.pendidikan_id == p.id %}selected{% endif %}>{{ p.nama_pendidikan }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="profesi_id">Profesi / Bidang Pekerjaan</label>
+                <select id="profesi_id" name="profesi_id" required>
+                    <option value="">-- Pilih Profesi --</option>
+                    {% for pr in list_profesi %}
+                        <option value="{{ pr.id }}" {% if tamu and tamu.profesi_id == pr.id %}selected{% endif %}>{{ pr.nama_profesi }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="negara_id">Negara Tujuan</label>
+                <select id="negara_id" name="negara_id" required>
+                    <option value="">-- Pilih Negara --</option>
+                    {% for n in list_negara %}
+                        <option value="{{ n.id }}" {% if tamu and tamu.negara_id == n.id %}selected{% endif %}>{{ n.nama_negara }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="alamat">Alamat Lengkap</label>
+            <textarea id="alamat" name="alamat" rows="3" required>{{ tamu.alamat if tamu else '' }}</textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Simpan Data Diri</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Riwayat Kunjungan - Buku Tamu P4MI{% endblock %}
+{% block page_title %}Riwayat Kunjungan Saya{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/user.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-title">Daftar Kunjungan Anda</div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Tanggal</th>
+                    <th>Jam Datang</th>
+                    <th>Keperluan</th>
+                    <th>Petugas</th>
+                    <th>Catatan</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for k in riwayat %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td>{{ k.tanggal }}</td>
+                    <td>{{ k.jam_datang }}</td>
+                    <td>{{ k.keperluan }}</td>
+                    <td>{{ k.petugas if k.petugas else '-' }}</td>
+                    <td>{{ k.catatan if k.catatan else '-' }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center; color: #7a8a8a;">Belum ada riwayat kunjungan.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

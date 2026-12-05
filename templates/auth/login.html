@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Buku Tamu P4MI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+    <div class="bg-shapes">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="form-panel">
+                <div class="login-header">
+                    <span class="user-badge">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="#181c24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+                    </span>
+                    <h2>Login</h2>
+                </div>
+                <p class="subtitle">Masuk menggunakan email dan password Anda</p>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">{{ message }}</div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+
+                <form action="{{ url_for('login') }}" method="POST">
+                    <div class="form-group">
+                        <label for="username">Email (@gmail.com)</label>
+                        <input type="email" id="username" name="username" placeholder="Contoh: nama@gmail.com" required>
+                    </div>
+                    <div class="form-group">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <label for="password" style="margin-bottom:0;">Password</label>
+                            <a href="{{ url_for('lupa_password') }}" style="font-size:0.8rem; color:#c27d00; font-weight:700; text-decoration:none;">Lupa Password?</a>
+                        </div>
+                        <div style="position:relative;">
+                            <input type="password" id="password" name="password" placeholder="Masukkan password" style="padding-right:42px;" required>
+                            <button type="button" onclick="togglePw('password')" title="Lihat / Sembunyikan Password" style="position:absolute; right:10px; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; padding:4px; display:flex; align-items:center;">
+                                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#181c24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-auth">Login</button>
+                </form>
+
+                <p class="switch-link">
+                    Belum punya akun? <a href="{{ url_for('register') }}">Daftar sekarang</a><br>
+                    <a href="{{ url_for('index') }}" style="display:inline-block; margin-top:8px; color:#6b7280; font-weight:600;">← Kembali ke Halaman Selamat Datang</a>
+                </p>
+            </div>
+
+            <div class="brand-panel brand-right">
+                <div class="brand-content">
+                    <h1>Selamat Datang<br>Buku Tamu P4MI</h1>
+                    <p>Pelayanan Cepat, Terdata, dan Terintegrasi</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePw(id) {
+            const el = document.getElementById(id);
+            el.type = el.type === 'password' ? 'text' : 'password';
+        }
+    </script>
+</body>
+</html>
