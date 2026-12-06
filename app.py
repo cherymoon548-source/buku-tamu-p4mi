@@ -73,7 +73,6 @@ def auto_setup_awal():
         if not cur.fetchone():
             cur.execute("ALTER TABLE tabel_user ADD COLUMN minta_reset TINYINT(1) NOT NULL DEFAULT 0")
 
-        # Penyesuaian tabel_kunjungan agar Buku Tamu bisa diisi tanpa wajib Data Diri dulu
         cur.execute("SHOW COLUMNS FROM tabel_kunjungan LIKE 'user_id'")
         if not cur.fetchone():
             cur.execute("ALTER TABLE tabel_kunjungan ADD COLUMN user_id INT NULL AFTER id")
@@ -886,7 +885,6 @@ def admin_hapus_pendidikan(id):
     return redirect(url_for('admin_pendidikan'))
 
 
-# ==================== KHUSUS ADMIN: DATA KEAMANAN & AKUN ====================
 @app.route('/admin/pengguna', methods=['GET', 'POST'])
 @admin_only_required
 def admin_pengguna():
