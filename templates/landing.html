@@ -35,10 +35,7 @@
             padding: 16px 6%; background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(10px); border-bottom: 2px solid #fde68a;
         }
         .nav-brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.15rem; }
-        .nav-logo-img {
-            width: 44px; height: 44px; object-fit: contain;
-            background: transparent; border: none; padding: 0;
-        }
+        .nav-logo-img { width: 44px; height: 44px; object-fit: contain; background: transparent; border: none; padding: 0; }
         .nav-actions { display: flex; gap: 10px; }
 
         .btn { display: inline-block; padding: 11px 22px; border-radius: 12px; font-weight: 700; text-decoration: none; font-size: 0.92rem; transition: all 0.2s ease; }
@@ -56,21 +53,10 @@
         .alert-danger  { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
         .agency-box { display: flex; flex-direction: column; align-items: center; margin-bottom: 18px; }
-        .agency-logo-wrap {
-            width: 145px; height: 145px;
-            background: transparent; border: none; padding: 0;
-            display: flex; align-items: center; justify-content: center;
-            margin-bottom: 14px;
-        }
-        .agency-logo-wrap img {
-            width: 100%; height: 100%; object-fit: contain;
-            filter: drop-shadow(0 8px 16px rgba(180, 128, 0, 0.22));
-        }
+        .agency-logo-wrap { width: 145px; height: 145px; background: transparent; border: none; padding: 0; display: flex; align-items: center; justify-content: center; margin-bottom: 14px; }
+        .agency-logo-wrap img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 16px rgba(180, 128, 0, 0.22)); }
         .agency-sub { font-size: 0.78rem; font-weight: 800; letter-spacing: 1px; color: #92400e; text-transform: uppercase; margin-bottom: 4px; }
-        .agency-name {
-            font-size: 1.05rem; font-weight: 800; color: #181c24;
-            background: rgba(255, 255, 255, 0.85); padding: 6px 18px; border-radius: 30px; border: 1.5px solid #fde68a;
-        }
+        .agency-name { font-size: 1.05rem; font-weight: 800; color: #181c24; background: rgba(255, 255, 255, 0.85); padding: 6px 18px; border-radius: 30px; border: 1.5px solid #fde68a; }
 
         .hero h1 { font-size: 2.75rem; font-weight: 800; line-height: 1.2; letter-spacing: -0.8px; margin-bottom: 16px; }
         .hero h1 span { background: linear-gradient(135deg, #eab308, #d97706); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
@@ -86,7 +72,6 @@
             box-shadow: 0 10px 28px rgba(180, 128, 0, 0.08); transition: transform 0.25s ease;
         }
         .feature-card:hover { transform: translateY(-5px); }
-        .feature-icon { font-size: 1.8rem; margin-bottom: 12px; }
         .feature-card h3 { font-size: 1.05rem; font-weight: 800; margin-bottom: 8px; }
         .feature-card p { font-size: 0.88rem; color: #6b7280; line-height: 1.55; margin: 0; }
 
@@ -109,7 +94,7 @@
         </div>
         <div class="nav-actions">
             {% if session.get('user_id') %}
-                <a href="{{ url_for('admin_dashboard' if session.get('role') in ['admin', 'pengelola'] else 'user_dashboard') }}" class="btn btn-gold">Masuk ke Beranda</a>
+                <a href="{{ url_for('admin_dashboard' if session.get('role') in ['admin', 'pengguna'] else 'user_dashboard') }}" class="btn btn-gold">Masuk ke Beranda</a>
             {% else %}
                 <a href="{{ url_for('login') }}" class="btn btn-outline">Login</a>
                 <a href="{{ url_for('register') }}" class="btn btn-gold">Daftar Sekarang</a>
@@ -136,13 +121,13 @@
 
         <h1>Selamat Datang di<br><span>Buku Tamu Digital P4MI</span></h1>
         <p class="lead">
-            Silakan buat akun terlebih dahulu bagi pengunjung baru untuk mencatat kunjungan Anda,
+            Silakan buat akun terlebih dahulu bagi tamu baru untuk mencatat kunjungan Anda,
             atau langsung masuk jika Anda sudah memiliki akun yang terdaftar.
         </p>
 
         <div class="hero-buttons">
             {% if session.get('user_id') %}
-                <a href="{{ url_for('admin_dashboard' if session.get('role') in ['admin', 'pengelola'] else 'user_dashboard') }}" class="btn btn-gold">Buka Beranda Saya →</a>
+                <a href="{{ url_for('admin_dashboard' if session.get('role') in ['admin', 'pengguna'] else 'user_dashboard') }}" class="btn btn-gold">Buka Beranda Saya →</a>
             {% else %}
                 <a href="{{ url_for('login') }}" class="btn btn-gold">Login Sekarang →</a>
                 <a href="{{ url_for('register') }}" class="btn btn-outline">Daftar Sekarang</a>
@@ -152,15 +137,15 @@
         <div class="feature-grid">
             <div class="feature-card">
                 <h3>1. Buat Akun Tamu</h3>
-                <p>Pengunjung baru cukup mendaftar memakai Gmail aktif untuk langsung membuat akun tamu.</p>
+                <p>Tamu baru cukup mendaftar memakai Gmail aktif untuk langsung membuat akun dan login.</p>
             </div>
             <div class="feature-card">
-                <h3>2. Lengkapi Data Diri</h3>
-                <p>Isi biodata lengkap satu kali saja beserta negara tujuan, profesi, dan jenjang pendidikan.</p>
-            </div>
-            <div class="feature-card">
-                <h3>3. Isi Buku Tamu</h3>
+                <h3>2. Isi Buku Tamu</h3>
                 <p>Catat keperluan kunjungan Anda secara digital dan pantau riwayat kunjungan kapan saja.</p>
+            </div>
+            <div class="feature-card">
+                <h3>3. Data Diri (Opsional)</h3>
+                <p>Lengkapi biodata beserta negara tujuan, profesi, dan jenjang pendidikan jika diperlukan.</p>
             </div>
         </div>
     </main>

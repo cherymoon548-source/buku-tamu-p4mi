@@ -37,13 +37,33 @@ def auto_setup_awal():
 
         cur.execute("SHOW COLUMNS FROM tabel_user LIKE 'role'")
         col_role = cur.fetchone()
-        if col_role and 'pengelola' not in str(col_role['Type']).lower():
-            cur.execute("ALTER TABLE tabel_user MODIFY COLUMN role ENUM('admin','pengelola','user') NOT NULL DEFAULT 'user'")
+        if col_role:
+            role_type = str(col_role['Type']).lower()
+            if 'tamu_luar_negeri' not in role_type or 'tamu_umum' not in role_type or 'pengguna' not in role_type or "'user'" in role_type or "'pengelola'" in role_type or "'tamu'" in role_type:
+                cur.execute("""
+                    ALTER TABLE tabel_user
+                    MODIFY COLUMN role ENUM('admin','pengelola','user','pengguna','tamu','tamu_luar_negeri','tamu_umum')
+                    NOT NULL DEFAULT 'tamu_umum'
+                """)
+                cur.execute("UPDATE tabel_user SET role='pengguna' WHERE role='pengelola'")
+                cur.execute("""
+                    UPDATE tabel_user u
+                    JOIN tabel_tamu t ON t.user_id = u.id
+                    SET u.role = 'tamu_luar_negeri'
+                    WHERE u.role IN ('user', 'tamu')
+                """)
+                cur.execute("UPDATE tabel_user SET role='tamu_umum' WHERE role IN ('user', 'tamu')")
+                cur.execute("""
+                    ALTER TABLE tabel_user
+                    MODIFY COLUMN role ENUM('admin','pengguna','tamu_luar_negeri','tamu_umum')
+                    NOT NULL DEFAULT 'tamu_umum'
+                """)
 
         cur.execute("SHOW COLUMNS FROM tabel_user LIKE 'status_verifikasi'")
         if not cur.fetchone():
             cur.execute("ALTER TABLE tabel_user ADD COLUMN status_verifikasi ENUM('menunggu','disetujui','ditolak') NOT NULL DEFAULT 'disetujui'")
-            cur.execute("ALTER TABLE tabel_user MODIFY COLUMN status_verifikasi ENUM('menunggu','disetujui','ditolak') NOT NULL DEFAULT 'menunggu'")
+        else:
+            cur.execute("ALTER TABLE tabel_user MODIFY COLUMN status_verifikasi ENUM('menunggu','disetujui','ditolak') NOT NULL DEFAULT 'disetujui'")
 
         cur.execute("SHOW COLUMNS FROM tabel_user LIKE 'foto'")
         if not cur.fetchone():
@@ -52,6 +72,23 @@ def auto_setup_awal():
         cur.execute("SHOW COLUMNS FROM tabel_user LIKE 'minta_reset'")
         if not cur.fetchone():
             cur.execute("ALTER TABLE tabel_user ADD COLUMN minta_reset TINYINT(1) NOT NULL DEFAULT 0")
+
+        # Penyesuaian tabel_kunjungan agar Buku Tamu bisa diisi tanpa wajib Data Diri dulu
+        cur.execute("SHOW COLUMNS FROM tabel_kunjungan LIKE 'user_id'")
+        if not cur.fetchone():
+            cur.execute("ALTER TABLE tabel_kunjungan ADD COLUMN user_id INT NULL AFTER id")
+
+        cur.execute("SHOW COLUMNS FROM tabel_kunjungan LIKE 'tamu_id'")
+        col_tamu_id = cur.fetchone()
+        if col_tamu_id and col_tamu_id.get('Null') == 'NO':
+            cur.execute("ALTER TABLE tabel_kunjungan MODIFY COLUMN tamu_id INT NULL")
+
+        cur.execute("""
+            UPDATE tabel_kunjungan k
+            JOIN tabel_tamu t ON k.tamu_id = t.id
+            SET k.user_id = t.user_id
+            WHERE k.user_id IS NULL
+        """)
 
         pw_hash = generate_password_hash('admin123')
         cur.execute("SELECT id FROM tabel_user WHERE username = 'admin' OR email = 'admin12@gmail.com'")
@@ -67,13 +104,13 @@ def auto_setup_awal():
                 ('admin12@gmail.com', pw_hash, admin_row['id'])
             )
 
-        cur.execute("SELECT id FROM tabel_user WHERE role = 'pengelola'")
+        cur.execute("SELECT id FROM tabel_user WHERE role = 'pengguna'")
         if not cur.fetchone():
-            cur.execute("SELECT id FROM tabel_user WHERE email = 'pengelola@gmail.com' OR username = 'pengelola'")
+            cur.execute("SELECT id FROM tabel_user WHERE email = 'pengelola@gmail.com' OR username = 'pengelola' OR username = 'pengguna'")
             if not cur.fetchone():
                 cur.execute(
-                    "INSERT INTO tabel_user (nama, email, username, password, role, status_verifikasi) VALUES (%s, %s, %s, %s, 'pengelola', 'disetujui')",
-                    ('Petugas Pengelola P4MI', 'pengelola@gmail.com', 'pengelola', generate_password_hash('pengelola123'))
+                    "INSERT INTO tabel_user (nama, email, username, password, role, status_verifikasi) VALUES (%s, %s, %s, %s, 'pengguna', 'disetujui')",
+                    ('Petugas Pengguna P4MI', 'pengelola@gmail.com', 'pengguna', generate_password_hash('pengelola123'))
                 )
 
         cur.execute("SELECT COUNT(*) AS total FROM tabel_negara")
@@ -119,8 +156,8 @@ def pengelola_required(f):
     def decorated(*args, **kwargs):
         if 'user_id' not in session:
             return redirect(url_for('login'))
-        if session.get('role') not in ('admin', 'pengelola'):
-            flash('Akses ditolak! Halaman ini khusus Admin atau Pengelola.', 'danger')
+        if session.get('role') not in ('admin', 'pengguna'):
+            flash('Akses ditolak! Halaman ini khusus Admin atau Pengguna.', 'danger')
             return redirect(url_for('user_dashboard'))
         return f(*args, **kwargs)
     return decorated
@@ -132,8 +169,8 @@ def admin_only_required(f):
         if 'user_id' not in session:
             return redirect(url_for('login'))
         if session.get('role') != 'admin':
-            flash('Akses ditolak! Data keamanan hanya untuk Admin utama.', 'danger')
-            if session.get('role') == 'pengelola':
+            flash('Akses ditolak! Halaman kelola akun hanya untuk Admin utama.', 'danger')
+            if session.get('role') == 'pengguna':
                 return redirect(url_for('admin_dashboard'))
             return redirect(url_for('user_dashboard'))
         return f(*args, **kwargs)
@@ -164,11 +201,8 @@ def login():
             flash('Email atau Password salah! Pastikan sesuai dengan akun yang Anda daftarkan.', 'danger')
             return redirect(url_for('login'))
 
-        if user.get('status_verifikasi') == 'menunggu':
-            flash('Akun Anda masih menunggu persetujuan Pengelola. Silakan coba lagi setelah disetujui.', 'warning')
-            return redirect(url_for('login'))
         if user.get('status_verifikasi') == 'ditolak':
-            flash('Maaf, pendaftaran akun Anda ditolak / dinonaktifkan.', 'danger')
+            flash('Maaf, akun Anda dinonaktifkan oleh Admin.', 'danger')
             return redirect(url_for('login'))
 
         session['user_id'] = user['id']
@@ -177,7 +211,7 @@ def login():
         session['role'] = user['role']
         session['foto'] = user.get('foto')
 
-        if user['role'] in ('admin', 'pengelola'):
+        if user['role'] in ('admin', 'pengguna'):
             return redirect(url_for('admin_dashboard'))
         return redirect(url_for('user_dashboard'))
 
@@ -190,8 +224,12 @@ def register():
         nama = request.form.get('nama', '').strip()
         username = request.form.get('username', '').strip()
         email = request.form.get('email', '').strip().lower()
+        role = request.form.get('role', 'tamu_umum').strip()
         password = request.form.get('password', '')
         konfirmasi = request.form.get('konfirmasi_password', '')
+
+        if role not in ('tamu_luar_negeri', 'tamu_umum'):
+            role = 'tamu_umum'
 
         if not nama or not username or not email or not password:
             flash('Semua kolom wajib diisi!', 'danger')
@@ -215,13 +253,13 @@ def register():
 
             pw_hash = generate_password_hash(password)
             cur.execute(
-                "INSERT INTO tabel_user (nama, email, username, password, role, status_verifikasi) VALUES (%s, %s, %s, %s, 'user', 'menunggu')",
-                (nama, email, username, pw_hash)
+                "INSERT INTO tabel_user (nama, email, username, password, role, status_verifikasi) VALUES (%s, %s, %s, %s, %s, 'disetujui')",
+                (nama, email, username, pw_hash, role)
             )
             mysql.connection.commit()
             cur.close()
 
-            flash('Akun berhasil dibuat! Harap ingat Email & Password Anda, dan tunggu persetujuan Pengelola sebelum Login.', 'success')
+            flash('Akun tamu berhasil dibuat! Silakan langsung Login menggunakan Email & Password Anda.', 'success')
             return redirect(url_for('login'))
         except Exception as e:
             flash(f'Gagal mendaftar: {str(e)}', 'danger')
@@ -305,10 +343,11 @@ def user_dashboard():
     cur.execute("SELECT * FROM tabel_tamu WHERE user_id = %s", (session['user_id'],))
     tamu = cur.fetchone()
 
-    total_kunjungan = 0
     if tamu:
-        cur.execute("SELECT COUNT(*) AS total FROM tabel_kunjungan WHERE tamu_id = %s", (tamu['id'],))
-        total_kunjungan = cur.fetchone()['total']
+        cur.execute("SELECT COUNT(*) AS total FROM tabel_kunjungan WHERE user_id = %s OR tamu_id = %s", (session['user_id'], tamu['id']))
+    else:
+        cur.execute("SELECT COUNT(*) AS total FROM tabel_kunjungan WHERE user_id = %s", (session['user_id'],))
+    total_kunjungan = cur.fetchone()['total']
 
     cur.close()
     return render_template('user/dashboard.html', tamu=tamu, total_kunjungan=total_kunjungan)
@@ -362,7 +401,9 @@ def user_data_diri():
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """, (nama, nik, jenis_kelamin, tempat_lahir, tanggal_lahir, alamat, no_hp,
                   pendidikan_id, negara_id, profesi_id, session['user_id']))
-            flash('Data diri berhasil disimpan! Sekarang Anda bisa mengisi buku tamu.', 'success')
+            tamu_baru_id = cur.lastrowid
+            cur.execute("UPDATE tabel_kunjungan SET tamu_id = %s WHERE user_id = %s AND tamu_id IS NULL", (tamu_baru_id, session['user_id']))
+            flash('Data diri berhasil disimpan!', 'success')
 
         mysql.connection.commit()
         cur.close()
@@ -386,15 +427,11 @@ def user_buku_tamu():
     cur.execute("SELECT * FROM tabel_tamu WHERE user_id = %s", (session['user_id'],))
     tamu = cur.fetchone()
 
-    if not tamu:
-        cur.close()
-        flash('Silakan lengkapi Data Diri Anda terlebih dahulu sebelum mengisi buku tamu.', 'warning')
-        return redirect(url_for('user_data_diri'))
-
     if request.method == 'POST':
+        tamu_id = tamu['id'] if tamu else None
         cur.execute(
-            "INSERT INTO tabel_kunjungan (tamu_id, tanggal, jam_datang, keperluan, petugas, catatan) VALUES (%s, %s, %s, %s, %s, %s)",
-            (tamu['id'], request.form['tanggal'], request.form['jam_datang'], request.form['keperluan'].strip(), '', request.form.get('catatan', '').strip())
+            "INSERT INTO tabel_kunjungan (user_id, tamu_id, tanggal, jam_datang, keperluan, petugas, catatan) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+            (session['user_id'], tamu_id, request.form['tanggal'], request.form['jam_datang'], request.form['keperluan'].strip(), '', request.form.get('catatan', '').strip())
         )
         mysql.connection.commit()
         cur.close()
@@ -412,10 +449,11 @@ def user_riwayat():
     cur.execute("SELECT id FROM tabel_tamu WHERE user_id = %s", (session['user_id'],))
     tamu = cur.fetchone()
 
-    riwayat = []
     if tamu:
-        cur.execute("SELECT * FROM tabel_kunjungan WHERE tamu_id = %s ORDER BY tanggal DESC, jam_datang DESC", (tamu['id'],))
-        riwayat = cur.fetchall()
+        cur.execute("SELECT * FROM tabel_kunjungan WHERE user_id = %s OR tamu_id = %s ORDER BY tanggal DESC, jam_datang DESC", (session['user_id'], tamu['id']))
+    else:
+        cur.execute("SELECT * FROM tabel_kunjungan WHERE user_id = %s ORDER BY tanggal DESC, jam_datang DESC", (session['user_id'],))
+    riwayat = cur.fetchall()
 
     cur.close()
     return render_template('user/riwayat_kunjungan.html', riwayat=riwayat)
@@ -488,22 +526,28 @@ def admin_dashboard():
     cur.execute("SELECT COUNT(*) AS total FROM tabel_tamu")
     total_tamu = cur.fetchone()['total']
 
+    cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE role = 'tamu_luar_negeri'")
+    total_tamu_luar_negeri = cur.fetchone()['total']
+
+    cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE role = 'tamu_umum'")
+    total_tamu_umum = cur.fetchone()['total']
+
     cur.execute("SELECT COUNT(*) AS total FROM tabel_kunjungan")
     total_kunjungan = cur.fetchone()['total']
 
     cur.execute("SELECT COUNT(*) AS total FROM tabel_kunjungan WHERE tanggal = CURDATE()")
     kunjungan_hari_ini = cur.fetchone()['total']
 
-    cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE role = 'user' AND status_verifikasi = 'menunggu'")
-    total_menunggu = cur.fetchone()['total']
-
-    cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE role = 'pengelola'")
-    total_pengelola = cur.fetchone()['total']
+    cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE role = 'pengguna'")
+    total_pengguna = cur.fetchone()['total']
 
     cur.execute("""
-        SELECT k.*, t.nama AS nama_tamu, n.nama_negara
+        SELECT k.*, COALESCE(t.nama, u.nama, 'Tamu') AS nama_tamu,
+               COALESCE(u.role, 'tamu_umum') AS role_tamu,
+               COALESCE(n.nama_negara, '-') AS nama_negara
         FROM tabel_kunjungan k
-        JOIN tabel_tamu t ON k.tamu_id = t.id
+        LEFT JOIN tabel_tamu t ON k.tamu_id = t.id
+        LEFT JOIN tabel_user u ON k.user_id = u.id
         LEFT JOIN tabel_negara n ON t.negara_id = n.id
         ORDER BY k.tanggal DESC, k.jam_datang DESC
         LIMIT 5
@@ -523,10 +567,11 @@ def admin_dashboard():
     return render_template(
         'admin/dashboard.html',
         total_tamu=total_tamu,
+        total_tamu_luar_negeri=total_tamu_luar_negeri,
+        total_tamu_umum=total_tamu_umum,
         total_kunjungan=total_kunjungan,
         kunjungan_hari_ini=kunjungan_hari_ini,
-        total_menunggu=total_menunggu,
-        total_pengelola=total_pengelola,
+        total_pengguna=total_pengguna,
         kunjungan_terbaru=kunjungan_terbaru,
         rekap_negara=rekap_negara
     )
@@ -536,26 +581,61 @@ def admin_dashboard():
 @pengelola_required
 def admin_data_tamu():
     keyword = request.args.get('q', '').strip()
+    filter_role = request.args.get('role', '').strip()
     cur = mysql.connection.cursor()
 
+    # 1. Daftar Tamu Mendaftar (semua akun tamu + role-nya + status data diri)
+    query_akun = """
+        SELECT u.id AS user_id, u.nama, u.username, u.email, u.role AS role_tamu,
+               t.id AS tamu_id, t.nik, t.no_hp, n.nama_negara
+        FROM tabel_user u
+        LEFT JOIN tabel_tamu t ON t.user_id = u.id
+        LEFT JOIN tabel_negara n ON t.negara_id = n.id
+        WHERE u.role IN ('tamu_luar_negeri', 'tamu_umum')
+    """
+    params_akun = []
+    if filter_role in ('tamu_luar_negeri', 'tamu_umum'):
+        query_akun += " AND u.role = %s"
+        params_akun.append(filter_role)
+    if keyword:
+        query_akun += " AND (u.nama LIKE %s OR u.email LIKE %s OR COALESCE(t.nik, '') LIKE %s)"
+        like_kw = f"%{keyword}%"
+        params_akun.extend([like_kw, like_kw, like_kw])
+    query_akun += " ORDER BY u.id DESC"
+    cur.execute(query_akun, tuple(params_akun))
+    list_tamu_akun = cur.fetchall()
+
+    # 2. Daftar Tamu yang Mengisi Data Diri Lengkap
     query = """
-        SELECT t.*, n.nama_negara, p.nama_profesi, pd.nama_pendidikan
+        SELECT t.*, COALESCE(u.role, 'tamu_luar_negeri') AS role_tamu,
+               n.nama_negara, p.nama_profesi, pd.nama_pendidikan
         FROM tabel_tamu t
+        LEFT JOIN tabel_user u ON t.user_id = u.id
         LEFT JOIN tabel_negara n ON t.negara_id = n.id
         LEFT JOIN tabel_profesi p ON t.profesi_id = p.id
         LEFT JOIN tabel_pendidikan pd ON t.pendidikan_id = pd.id
+        WHERE 1=1
     """
+    params = []
+    if filter_role in ('tamu_luar_negeri', 'tamu_umum'):
+        query += " AND u.role = %s"
+        params.append(filter_role)
     if keyword:
-        query += " WHERE t.nama LIKE %s OR t.nik LIKE %s ORDER BY t.id DESC"
+        query += " AND (t.nama LIKE %s OR t.nik LIKE %s)"
         like_kw = f"%{keyword}%"
-        cur.execute(query, (like_kw, like_kw))
-    else:
-        query += " ORDER BY t.id DESC"
-        cur.execute(query)
-
+        params.extend([like_kw, like_kw])
+    query += " ORDER BY t.id DESC"
+    cur.execute(query, tuple(params))
     list_tamu = cur.fetchall()
+
     cur.close()
-    return render_template('admin/data_tamu.html', list_tamu=list_tamu, keyword=keyword)
+    return render_template(
+        'admin/data_tamu.html',
+        list_tamu=list_tamu,
+        list_tamu_akun=list_tamu_akun,
+        keyword=keyword,
+        filter_role=filter_role
+    )
 
 
 @app.route('/admin/detail-tamu/<int:id>')
@@ -591,7 +671,7 @@ def admin_hapus_tamu(id):
         cur.execute("DELETE FROM tabel_kunjungan WHERE tamu_id = %s", (id,))
         cur.execute("DELETE FROM tabel_tamu WHERE id = %s", (id,))
         mysql.connection.commit()
-        flash('Data tamu dan riwayat kunjungannya berhasil dihapus.', 'success')
+        flash('Data biodata tamu dan riwayat kunjungannya berhasil dihapus.', 'success')
     except Exception as e:
         mysql.connection.rollback()
         flash(f'Gagal menghapus tamu: {str(e)}', 'danger')
@@ -605,6 +685,7 @@ def admin_data_kunjungan():
     keyword = request.args.get('q', '').strip()
     filter_tanggal = request.args.get('tanggal', '').strip()
     filter_tahun = request.args.get('tahun', '').strip()
+    filter_role = request.args.get('role', '').strip()
     cur = mysql.connection.cursor()
 
     cur.execute("SELECT YEAR(tanggal) AS tahun, COUNT(*) AS total FROM tabel_kunjungan GROUP BY YEAR(tanggal) ORDER BY tahun DESC")
@@ -616,7 +697,15 @@ def admin_data_kunjungan():
         for row in cur.fetchall():
             rekap_bulanan.append({'bulan_nama': NAMA_BULAN.get(row['bulan_angka'], str(row['bulan_angka'])), 'total': row['total']})
 
-    query = "SELECT k.*, t.nama AS nama_tamu, t.no_hp FROM tabel_kunjungan k JOIN tabel_tamu t ON k.tamu_id = t.id WHERE 1=1"
+    query = """
+        SELECT k.*, COALESCE(t.nama, u.nama, 'Tamu') AS nama_tamu,
+               COALESCE(t.no_hp, u.email, '-') AS no_hp,
+               COALESCE(u.role, 'tamu_umum') AS role_tamu
+        FROM tabel_kunjungan k
+        LEFT JOIN tabel_tamu t ON k.tamu_id = t.id
+        LEFT JOIN tabel_user u ON k.user_id = u.id
+        WHERE 1=1
+    """
     params = []
     if filter_tahun.isdigit():
         query += " AND YEAR(k.tanggal) = %s"
@@ -624,8 +713,11 @@ def admin_data_kunjungan():
     if filter_tanggal:
         query += " AND k.tanggal = %s"
         params.append(filter_tanggal)
+    if filter_role in ('tamu_luar_negeri', 'tamu_umum'):
+        query += " AND u.role = %s"
+        params.append(filter_role)
     if keyword:
-        query += " AND (t.nama LIKE %s OR k.keperluan LIKE %s)"
+        query += " AND (COALESCE(t.nama, u.nama) LIKE %s OR k.keperluan LIKE %s)"
         like_kw = f"%{keyword}%"
         params.extend([like_kw, like_kw])
 
@@ -634,7 +726,16 @@ def admin_data_kunjungan():
     list_kunjungan = cur.fetchall()
     cur.close()
 
-    return render_template('admin/data_kunjungan.html', list_kunjungan=list_kunjungan, arsip_tahun=arsip_tahun, rekap_bulanan=rekap_bulanan, keyword=keyword, filter_tanggal=filter_tanggal, filter_tahun=filter_tahun)
+    return render_template(
+        'admin/data_kunjungan.html',
+        list_kunjungan=list_kunjungan,
+        arsip_tahun=arsip_tahun,
+        rekap_bulanan=rekap_bulanan,
+        keyword=keyword,
+        filter_tanggal=filter_tanggal,
+        filter_tahun=filter_tahun,
+        filter_role=filter_role
+    )
 
 
 @app.route('/admin/update-kunjungan/<int:id>', methods=['POST'])
@@ -785,61 +886,6 @@ def admin_hapus_pendidikan(id):
     return redirect(url_for('admin_pendidikan'))
 
 
-@app.route('/pengelola/verifikasi')
-@pengelola_required
-def pengelola_verifikasi():
-    keyword = request.args.get('q', '').strip()
-    filter_status = request.args.get('status', '').strip()
-    cur = mysql.connection.cursor()
-
-    query = "SELECT id, nama, username, email, status_verifikasi FROM tabel_user WHERE role = 'user'"
-    params = []
-    if filter_status in ('menunggu', 'disetujui', 'ditolak'):
-        query += " AND status_verifikasi = %s"
-        params.append(filter_status)
-    if keyword:
-        query += " AND (nama LIKE %s OR email LIKE %s OR username LIKE %s)"
-        like_kw = f"%{keyword}%"
-        params.extend([like_kw, like_kw, like_kw])
-
-    query += " ORDER BY FIELD(status_verifikasi, 'menunggu', 'disetujui', 'ditolak'), id DESC"
-    cur.execute(query, tuple(params))
-    list_pengguna = cur.fetchall()
-
-    cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE role = 'user' AND status_verifikasi = 'menunggu'")
-    total_menunggu = cur.fetchone()['total']
-    cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE role = 'user' AND status_verifikasi = 'disetujui'")
-    total_disetujui = cur.fetchone()['total']
-    cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE role = 'user' AND status_verifikasi = 'ditolak'")
-    total_ditolak = cur.fetchone()['total']
-    cur.close()
-
-    return render_template(
-        'admin/kelola_pengguna.html',
-        list_pengguna=list_pengguna,
-        keyword=keyword,
-        filter_status=filter_status,
-        total_menunggu=total_menunggu,
-        total_disetujui=total_disetujui,
-        total_ditolak=total_ditolak
-    )
-
-
-@app.route('/pengelola/verifikasi/<int:id>/<aksi>', methods=['POST'])
-@pengelola_required
-def pengelola_verifikasi_aksi(id, aksi):
-    if aksi not in ('disetujui', 'ditolak'):
-        flash('Aksi tidak valid!', 'danger')
-        return redirect(url_for('pengelola_verifikasi'))
-
-    cur = mysql.connection.cursor()
-    cur.execute("UPDATE tabel_user SET status_verifikasi=%s WHERE id=%s AND role='user'", (aksi, id))
-    mysql.connection.commit()
-    cur.close()
-    flash(f'Status user berhasil diubah menjadi: {aksi.upper()}.', 'success')
-    return redirect(url_for('pengelola_verifikasi'))
-
-
 # ==================== KHUSUS ADMIN: DATA KEAMANAN & AKUN ====================
 @app.route('/admin/pengguna', methods=['GET', 'POST'])
 @admin_only_required
@@ -858,8 +904,8 @@ def admin_pengguna():
             flash('Email harus menggunakan @gmail.com!', 'danger')
             return redirect(url_for('admin_pengguna'))
 
-        if role not in ('pengelola', 'user'):
-            role = 'user'
+        if role not in ('pengguna', 'tamu_luar_negeri', 'tamu_umum'):
+            role = 'tamu_umum'
 
         cur.execute("SELECT id FROM tabel_user WHERE username = %s OR email = %s", (username, email))
         if cur.fetchone():
@@ -873,7 +919,7 @@ def admin_pengguna():
         )
         mysql.connection.commit()
         cur.close()
-        flash(f'Akun {role} berhasil ditambahkan!', 'success')
+        flash('Akun berhasil ditambahkan!', 'success')
         return redirect(url_for('admin_pengguna'))
 
     keyword = request.args.get('q', '').strip()
@@ -881,7 +927,7 @@ def admin_pengguna():
 
     query = "SELECT id, nama, email, username, role, status_verifikasi, foto, minta_reset FROM tabel_user WHERE 1=1"
     params = []
-    if filter_role in ('admin', 'pengelola', 'user'):
+    if filter_role in ('admin', 'pengguna', 'tamu_luar_negeri', 'tamu_umum'):
         query += " AND role = %s"
         params.append(filter_role)
     if keyword:
@@ -889,16 +935,18 @@ def admin_pengguna():
         like_kw = f"%{keyword}%"
         params.extend([like_kw, like_kw, like_kw])
 
-    query += " ORDER BY FIELD(minta_reset, 1, 2, 0), FIELD(role, 'admin', 'pengelola', 'user'), FIELD(status_verifikasi, 'menunggu', 'disetujui', 'ditolak'), id DESC"
+    query += " ORDER BY FIELD(minta_reset, 1, 2, 0), FIELD(role, 'admin', 'pengguna', 'tamu_luar_negeri', 'tamu_umum'), id DESC"
     cur.execute(query, tuple(params))
     list_pengguna = cur.fetchall()
 
     cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE minta_reset = 1")
     total_minta_reset = cur.fetchone()['total']
-    cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE role = 'pengelola'")
-    total_pengelola = cur.fetchone()['total']
-    cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE role = 'user'")
-    total_user = cur.fetchone()['total']
+    cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE role = 'pengguna'")
+    total_pengguna = cur.fetchone()['total']
+    cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE role = 'tamu_luar_negeri'")
+    total_tamu_luar_negeri = cur.fetchone()['total']
+    cur.execute("SELECT COUNT(*) AS total FROM tabel_user WHERE role = 'tamu_umum'")
+    total_tamu_umum = cur.fetchone()['total']
     cur.close()
 
     return render_template(
@@ -907,24 +955,10 @@ def admin_pengguna():
         keyword=keyword,
         filter_role=filter_role,
         total_minta_reset=total_minta_reset,
-        total_pengelola=total_pengelola,
-        total_user=total_user
+        total_pengguna=total_pengguna,
+        total_tamu_luar_negeri=total_tamu_luar_negeri,
+        total_tamu_umum=total_tamu_umum
     )
-
-
-@app.route('/admin/pengguna/verifikasi/<int:id>/<aksi>', methods=['POST'])
-@admin_only_required
-def admin_verifikasi_pengguna(id, aksi):
-    if aksi not in ('disetujui', 'ditolak'):
-        flash('Aksi tidak valid!', 'danger')
-        return redirect(url_for('admin_pengguna'))
-
-    cur = mysql.connection.cursor()
-    cur.execute("UPDATE tabel_user SET status_verifikasi=%s WHERE id=%s", (aksi, id))
-    mysql.connection.commit()
-    cur.close()
-    flash(f'Status akun berhasil diubah menjadi: {aksi.upper()}.', 'success')
-    return redirect(url_for('admin_pengguna'))
 
 
 @app.route('/admin/pengguna/izinkan-reset/<int:id>', methods=['POST'])
@@ -953,7 +987,7 @@ def admin_ubah_role(id):
         return redirect(url_for('admin_pengguna'))
 
     role_baru = request.form.get('role')
-    if role_baru not in ('pengelola', 'user'):
+    if role_baru not in ('pengguna', 'tamu_luar_negeri', 'tamu_umum'):
         flash('Role tidak valid!', 'danger')
         return redirect(url_for('admin_pengguna'))
 
@@ -961,7 +995,7 @@ def admin_ubah_role(id):
     cur.execute("UPDATE tabel_user SET role=%s WHERE id=%s", (role_baru, id))
     mysql.connection.commit()
     cur.close()
-    flash('Role pengguna berhasil diubah.', 'success')
+    flash('Role akun berhasil diubah.', 'success')
     return redirect(url_for('admin_pengguna'))
 
 
@@ -974,6 +1008,7 @@ def admin_hapus_pengguna(id):
 
     cur = mysql.connection.cursor()
     try:
+        cur.execute("DELETE FROM tabel_kunjungan WHERE user_id = %s", (id,))
         cur.execute("SELECT id FROM tabel_tamu WHERE user_id = %s", (id,))
         tamu = cur.fetchone()
         if tamu:
@@ -981,10 +1016,10 @@ def admin_hapus_pengguna(id):
             cur.execute("DELETE FROM tabel_tamu WHERE id = %s", (tamu['id'],))
         cur.execute("DELETE FROM tabel_user WHERE id = %s", (id,))
         mysql.connection.commit()
-        flash('Akun pengguna berhasil dihapus.', 'success')
+        flash('Akun berhasil dihapus.', 'success')
     except Exception as e:
         mysql.connection.rollback()
-        flash(f'Gagal menghapus pengguna: {str(e)}', 'danger')
+        flash(f'Gagal menghapus akun: {str(e)}', 'danger')
     cur.close()
     return redirect(url_for('admin_pengguna'))
 

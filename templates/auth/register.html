@@ -16,13 +16,13 @@
             <div class="brand-panel brand-left">
                 <div class="brand-content">
                     <h1>Buat Akun<br>Buku Tamu P4MI</h1>
-                    <p>Ingat Email dan Password yang Anda daftarkan di sini. Akun akan diverifikasi oleh Pengelola sebelum digunakan untuk Login.</p>
+                    <p>Pilih kategori kunjungan Anda, dan ingat Email serta Password yang didaftarkan agar dapat langsung Login.</p>
                 </div>
             </div>
 
             <div class="form-panel">
                 <h2>Daftar Sekarang</h2>
-                <p class="subtitle">Buat akun User baru &amp; tunggu persetujuan Pengelola</p>
+                <p class="subtitle">Buat akun Tamu baru untuk mengisi Buku Tamu P4MI</p>
 
                 {% with messages = get_flashed_messages(with_categories=true) %}
                     {% if messages %}
@@ -46,6 +46,13 @@
                         <input type="email" id="email" name="email" placeholder="Contoh: nama@gmail.com" required>
                     </div>
                     <div class="form-group">
+                        <label for="role">Kategori / Tujuan Tamu</label>
+                        <select id="role" name="role" required>
+                            <option value="tamu_luar_negeri">Tamu - Tujuan Luar Negeri (CPMI)</option>
+                            <option value="tamu_umum">Tamu - Kunjungan Umum (Keperluan Lain)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
                         <label for="password">Password (Ingat untuk Login nanti)</label>
                         <input type="password" id="password" name="password" placeholder="Minimal 6 karakter" minlength="6" required>
                     </div>
@@ -55,13 +62,13 @@
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px; font-size:0.84rem; color:#374151;">
                         <input type="checkbox" id="setuju" name="setuju" required style="width:auto; accent-color:#f5a600;">
-                        <label for="setuju" style="margin:0; cursor:pointer;">Saya siap menunggu verifikasi Pengelola dan mengingat Email &amp; Password saya.</label>
+                        <label for="setuju" style="margin:0; cursor:pointer;">Saya telah memastikan data benar dan mengingat Email &amp; Password saya.</label>
                     </div>
                     <button type="submit" class="btn-auth">Daftar Sekarang</button>
                 </form>
 
                 <p class="switch-link">
-                    Sudah disetujui &amp; punya akun? <a href="{{ url_for('login') }}">Login di sini</a><br>
+                    Sudah punya akun? <a href="{{ url_for('login') }}">Login di sini</a><br>
                     <a href="{{ url_for('index') }}" style="display:inline-block; margin-top:8px; color:#6b7280; font-weight:600;">← Kembali ke Halaman Selamat Datang</a>
                 </p>
             </div>

@@ -1,9 +1,13 @@
 {% extends 'base.html' %}
-{% block title %}Data Kunjungan - Buku Tamu P4MI{% endblock %}
-{% block page_title %}Data Kunjungan Tamu{% endblock %}
+{% block title %}Tamu Berkunjung - Buku Tamu P4MI{% endblock %}
+{% block page_title %}Tamu Berkunjung (Buku Tamu){% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<style>
+    .badge-ln { background: #fef08a; color: #854d0e; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 14px; font-size: 0.7rem; font-weight: 800; display: inline-block; margin-top: 3px; }
+    .badge-umum { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 2px 8px; border-radius: 14px; font-size: 0.7rem; font-weight: 800; display: inline-block; margin-top: 3px; }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -11,10 +15,15 @@
     <div class="toolbar">
         <div class="card-title" style="margin-bottom:0; border:none; padding:0;">Log Kunjungan Buku Tamu</div>
         <form action="{{ url_for('admin_data_kunjungan') }}" method="GET" class="search-form">
+            <select name="role" style="padding:9px 12px; border:1.5px solid #e5e7eb; border-radius:10px; font-size:0.86rem; background:#fafafa;">
+                <option value="">Semua Role</option>
+                <option value="tamu_luar_negeri" {% if filter_role == 'tamu_luar_negeri' %}selected{% endif %}>Tamu Luar Negeri</option>
+                <option value="tamu_umum" {% if filter_role == 'tamu_umum' %}selected{% endif %}>Tamu Kunjungan Umum</option>
+            </select>
             <input type="date" name="tanggal" value="{{ filter_tanggal }}">
             <input type="text" name="q" value="{{ keyword }}" placeholder="Cari nama tamu / keperluan...">
             <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-            {% if keyword or filter_tanggal %}
+            {% if keyword or filter_tanggal or filter_role %}
                 <a href="{{ url_for('admin_data_kunjungan') }}" class="btn btn-warning btn-sm">Reset</a>
             {% endif %}
         </form>
@@ -25,10 +34,10 @@
             <thead>
                 <tr>
                     <th>No</th>
-                    <th>Tanggal & Jam</th>
-                    <th>Nama Tamu</th>
+                    <th>Tanggal &amp; Jam</th>
+                    <th>Nama Tamu &amp; Role</th>
                     <th>Keperluan</th>
-                    <th>Petugas & Catatan (Edit)</th>
+                    <th>Petugas &amp; Catatan (Edit)</th>
                     <th>Hapus</th>
                 </tr>
             </thead>
@@ -38,7 +47,17 @@
                     <td>{{ loop.index }}</td>
                     <td>{{ k.tanggal }}<br><small>{{ k.jam_datang }}</small></td>
                     <td>
-                        <a href="{{ url_for('admin_detail_tamu', id=k.tamu_id) }}" style="color:#b88100; font-weight:700;">{{ k.nama_tamu }}</a>
+                        {% if k.tamu_id %}
+                            <a href="{{ url_for('admin_detail_tamu', id=k.tamu_id) }}" style="color:#b88100; font-weight:700;">{{ k.nama_tamu }}</a>
+                        {% else %}
+                            <strong>{{ k.nama_tamu }}</strong>
+                        {% endif %}
+                        <br>
+                        {% if k.role_tamu == 'tamu_luar_negeri' %}
+                            <span class="badge-ln">Tamu Luar Negeri</span>
+                        {% else %}
+                            <span class="badge-umum">Kunjungan Umum</span>
+                        {% endif %}
                         <br><small>{{ k.no_hp }}</small>
                     </td>
                     <td>{{ k.keperluan }}</td>

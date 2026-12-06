@@ -1,17 +1,14 @@
 {% extends 'base.html' %}
-{% block title %}{{ 'Keamanan & Kelola Akun' if session.get('role') == 'admin' else 'Verifikasi User' }} - Buku Tamu P4MI{% endblock %}
-{% block page_title %}{{ 'Data Keamanan & Kelola Akun' if session.get('role') == 'admin' else 'Verifikasi Pendaftaran User' }}{% endblock %}
+{% block title %}Keamanan & Kelola Akun - Buku Tamu P4MI{% endblock %}
+{% block page_title %}Data Keamanan & Kelola Akun{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
 <style>
-    .role-badge, .status-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.73rem; font-weight: 800; text-transform: uppercase; display: inline-block; }
+    .role-badge { padding: 4px 10px; border-radius: 20px; font-size: 0.73rem; font-weight: 800; text-transform: uppercase; display: inline-block; }
     .role-admin { background: #181c24; color: #ffd000; }
-    .role-pengelola { background: #fef08a; color: #854d0e; border: 1px solid #f59e0b; }
-    .role-user { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
-    .status-menunggu { background: #fffbeb; color: #b45309; border: 1px solid #f59e0b; }
-    .status-disetujui { background: #ecfdf5; color: #047857; border: 1px solid #10b981; }
-    .status-ditolak { background: #fef2f2; color: #b91c1c; border: 1px solid #ef4444; }
+    .role-pengguna { background: #fef08a; color: #854d0e; border: 1px solid #f59e0b; }
+    .role-tamu { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
     .badge-reset { background: #dc2626; color: #ffffff; padding: 3px 9px; border-radius: 20px; font-size: 0.7rem; font-weight: 800; display: inline-block; margin-top: 4px; }
     .badge-reset-ok { background: #ecfdf5; color: #047857; border: 1px solid #10b981; padding: 3px 9px; border-radius: 20px; font-size: 0.7rem; font-weight: 800; display: inline-block; margin-top: 4px; }
     .mini-avatar { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 2px solid #f5b800; vertical-align: middle; }
@@ -19,202 +16,71 @@
 {% endblock %}
 
 {% block content %}
-{% if session.get('role') == 'admin' %}
-    <div class="stats-grid">
-        <div class="stat-card" style="border-left-color:#ef4444;">
-            <div><div class="stat-number">{{ total_minta_reset }}</div><div class="stat-label">Minta Reset Password</div></div>
-            <div class="stat-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#181c24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div><div class="stat-number">{{ total_pengelola }}</div><div class="stat-label">Total Pengelola</div></div>
-            <div class="stat-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#181c24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
-            </div>
-        </div>
-        <div class="stat-card">
-            <div><div class="stat-number">{{ total_user }}</div><div class="stat-label">Total User (Tamu)</div></div>
-            <div class="stat-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="#181c24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-            </div>
+<div class="stats-grid">
+    <div class="stat-card" style="border-left-color:#ef4444;">
+        <div><div class="stat-number">{{ total_minta_reset }}</div><div class="stat-label">Minta Reset Password</div></div>
+        <div class="stat-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#181c24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </div>
     </div>
-
-    <div class="master-layout">
-        <div class="card">
-            <div class="card-title">Tambah Akun Pengelola / User</div>
-            <form action="{{ url_for('admin_pengguna') }}" method="POST">
-                <div class="form-group">
-                    <label for="nama">Nama Lengkap</label>
-                    <input type="text" id="nama" name="nama" placeholder="Nama petugas pengelola" required>
-                </div>
-                <div class="form-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" name="username" placeholder="Contoh: petugas_rina" required>
-                </div>
-                <div class="form-group">
-                    <label for="email">Email (@gmail.com)</label>
-                    <input type="email" id="email" name="email" placeholder="Contoh: rina@gmail.com" required>
-                </div>
-                <div class="form-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" name="password" placeholder="Minimal 6 karakter" minlength="6" required>
-                </div>
-                <div class="form-group">
-                    <label for="role">Role Akun</label>
-                    <select id="role" name="role" required>
-                        <option value="pengelola">Pengelola</option>
-                        <option value="user">User (Tamu)</option>
-                    </select>
-                </div>
-                <button type="submit" class="btn btn-primary" style="width:100%;">Tambah Akun</button>
-            </form>
-        </div>
-
-        <div class="card">
-            <div class="toolbar">
-                <div class="card-title" style="margin-bottom:0; border:none; padding:0;">Data Keamanan User &amp; Pengelola</div>
-                <form action="{{ url_for('admin_pengguna') }}" method="GET" class="search-form">
-                    <select name="role" style="padding:9px 12px; border:1.5px solid #e5e7eb; border-radius:10px; font-size:0.86rem; background:#fafafa;">
-                        <option value="">Semua Role</option>
-                        <option value="pengelola" {% if filter_role == 'pengelola' %}selected{% endif %}>Pengelola</option>
-                        <option value="user" {% if filter_role == 'user' %}selected{% endif %}>User</option>
-                    </select>
-                    <input type="text" name="q" value="{{ keyword }}" placeholder="Cari nama / email..." style="min-width:140px;">
-                    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-                    {% if keyword or filter_role %}
-                        <a href="{{ url_for('admin_pengguna') }}" class="btn btn-warning btn-sm">Reset</a>
-                    {% endif %}
-                </form>
-            </div>
-
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Akun</th>
-                            <th>Email &amp; Keamanan Sandi</th>
-                            <th>Role &amp; Status</th>
-                            <th>Persetujuan Reset Sandi</th>
-                            <th>Kelola</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% for u in list_pengguna %}
-                        <tr>
-                            <td>
-                                <div style="display:flex; align-items:center; gap:10px;">
-                                    {% if u.foto %}
-                                        <img src="{{ url_for('static', filename='uploads/profil/' + u.foto) }}" class="mini-avatar" alt="Foto">
-                                    {% else %}
-                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="#181c24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-                                    {% endif %}
-                                    <div>
-                                        <strong>{{ u.nama }}</strong><br>
-                                        <small style="color:#6b7280;">@{{ u.username }}</small>
-                                        {% if u.minta_reset == 1 %}
-                                            <br><span class="badge-reset">Minta Reset Sandi</span>
-                                        {% elif u.minta_reset == 2 %}
-                                            <br><span class="badge-reset-ok">Reset Disetujui</span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </td>
-                            <td>
-                                <strong>{{ u.email }}</strong><br>
-                                <small style="color:#4b5563; font-weight:600;">•••••••• (Sandi Aman)</small>
-                            </td>
-                            <td>
-                                <span class="role-badge role-{{ u.role }}">{{ u.role }}</span><br>
-                                <span class="status-badge status-{{ u.status_verifikasi }}" style="margin-top:4px;">{{ u.status_verifikasi }}</span>
-                            </td>
-                            <td>
-                                {% if u.id != session.get('user_id') and u.role != 'admin' %}
-                                    {% if u.minta_reset == 1 %}
-                                    <form action="{{ url_for('admin_izinkan_reset', id=u.id) }}" method="POST">
-                                        <button type="submit" class="btn btn-primary btn-sm">✓ Setujui Reset</button>
-                                    </form>
-                                    {% elif u.minta_reset == 2 %}
-                                    <small style="color:#047857; font-weight:700;">Menunggu User buat sandi baru</small>
-                                    {% else %}
-                                    <form action="{{ url_for('admin_izinkan_reset', id=u.id) }}" method="POST">
-                                        <button type="submit" class="btn btn-warning btn-sm">Izinkan Reset</button>
-                                    </form>
-                                    {% endif %}
-                                {% else %}
-                                    <small style="color:#6b7280;">-</small>
-                                {% endif %}
-                            </td>
-                            <td>
-                                {% if u.id != session.get('user_id') and u.role != 'admin' %}
-                                <div class="action-group">
-                                    {% if u.status_verifikasi != 'disetujui' %}
-                                    <form action="{{ url_for('admin_verifikasi_pengguna', id=u.id, aksi='disetujui') }}" method="POST">
-                                        <button type="submit" class="btn btn-primary btn-sm">✓ Setujui</button>
-                                    </form>
-                                    {% endif %}
-                                    <form action="{{ url_for('admin_ubah_role', id=u.id) }}" method="POST" class="inline-form">
-                                        <select name="role" class="inline-input" style="width:92px;">
-                                            <option value="pengelola" {% if u.role == 'pengelola' %}selected{% endif %}>Pengelola</option>
-                                            <option value="user" {% if u.role == 'user' %}selected{% endif %}>User</option>
-                                        </select>
-                                        <button type="submit" class="btn btn-info btn-sm">Ubah</button>
-                                    </form>
-                                    <form action="{{ url_for('admin_hapus_pengguna', id=u.id) }}" method="POST" onsubmit="return confirm('Hapus akun {{ u.nama }}?');">
-                                        <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
-                                    </form>
-                                </div>
-                                {% else %}
-                                <small style="color:#6b7280;">Akun Admin</small>
-                                {% endif %}
-                            </td>
-                        </tr>
-                        {% else %}
-                        <tr><td colspan="5" style="text-align:center; color:#777;">Tidak ada akun ditemukan.</td></tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </div>
+    <div class="stat-card">
+        <div><div class="stat-number">{{ total_pengguna }}</div><div class="stat-label">Total Pengguna (Pengelola)</div></div>
+        <div class="stat-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#181c24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
         </div>
     </div>
+    <div class="stat-card">
+        <div><div class="stat-number">{{ total_tamu_akun }}</div><div class="stat-label">Total Akun Tamu</div></div>
+        <div class="stat-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="#181c24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+        </div>
+    </div>
+</div>
 
-{% else %}
-    <div class="stats-grid">
-        <div class="stat-card" style="border-left-color:#ef4444;">
-            <div><div class="stat-number">{{ total_menunggu }}</div><div class="stat-label">Menunggu Persetujuan</div></div>
-            <div class="stat-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="#181c24"><path d="M6 2v6h.01L6 8.01 10 12l-4 4 .01.01H6V22h12v-5.99h-.01L18 16l-4-4 4-3.99-.01-.01H18V2H6zm10 14.5V20H8v-3.5l4-4 4 4zm-4-5l-4-4V4h8v3.5l-4 4z"/></svg>
+<div class="master-layout">
+    <div class="card">
+        <div class="card-title">Tambah Akun Pengguna / Tamu</div>
+        <form action="{{ url_for('admin_pengguna') }}" method="POST">
+            <div class="form-group">
+                <label for="nama">Nama Lengkap</label>
+                <input type="text" id="nama" name="nama" placeholder="Nama lengkap petugas / tamu" required>
             </div>
-        </div>
-        <div class="stat-card" style="border-left-color:#10b981;">
-            <div><div class="stat-number">{{ total_disetujui }}</div><div class="stat-label">User Disetujui</div></div>
-            <div class="stat-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#181c24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Contoh: petugas_rina" required>
             </div>
-        </div>
-        <div class="stat-card">
-            <div><div class="stat-number">{{ total_ditolak }}</div><div class="stat-label">User Ditolak</div></div>
-            <div class="stat-icon">
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#181c24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            <div class="form-group">
+                <label for="email">Email (@gmail.com)</label>
+                <input type="email" id="email" name="email" placeholder="Contoh: rina@gmail.com" required>
             </div>
-        </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Minimal 6 karakter" minlength="6" required>
+            </div>
+            <div class="form-group">
+                <label for="role">Role Akun</label>
+                <select id="role" name="role" required>
+                    <option value="pengguna">Pengguna (Pengelola)</option>
+                    <option value="tamu">Tamu</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width:100%;">Tambah Akun</button>
+        </form>
     </div>
 
     <div class="card">
         <div class="toolbar">
-            <div class="card-title" style="margin-bottom:0; border:none; padding:0;">Verifikasi Pendaftaran User (Hanya Nama, Username &amp; Email)</div>
-            <form action="{{ url_for('pengelola_verifikasi') }}" method="GET" class="search-form">
-                <select name="status" style="padding:9px 12px; border:1.5px solid #e5e7eb; border-radius:10px; font-size:0.86rem; background:#fafafa;">
-                    <option value="">Semua Status</option>
-                    <option value="menunggu" {% if filter_status == 'menunggu' %}selected{% endif %}>Menunggu</option>
-                    <option value="disetujui" {% if filter_status == 'disetujui' %}selected{% endif %}>Disetujui</option>
-                    <option value="ditolak" {% if filter_status == 'ditolak' %}selected{% endif %}>Ditolak</option>
+            <div class="card-title" style="margin-bottom:0; border:none; padding:0;">Data Keamanan Tamu &amp; Pengguna</div>
+            <form action="{{ url_for('admin_pengguna') }}" method="GET" class="search-form">
+                <select name="role" style="padding:9px 12px; border:1.5px solid #e5e7eb; border-radius:10px; font-size:0.86rem; background:#fafafa;">
+                    <option value="">Semua Role</option>
+                    <option value="pengguna" {% if filter_role == 'pengguna' %}selected{% endif %}>Pengguna</option>
+                    <option value="tamu" {% if filter_role == 'tamu' %}selected{% endif %}>Tamu</option>
                 </select>
-                <input type="text" name="q" value="{{ keyword }}" placeholder="Cari nama / email user...">
+                <input type="text" name="q" value="{{ keyword }}" placeholder="Cari nama / email..." style="min-width:140px;">
                 <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-                {% if keyword or filter_status %}
-                    <a href="{{ url_for('pengelola_verifikasi') }}" class="btn btn-warning btn-sm">Reset</a>
+                {% if keyword or filter_role %}
+                    <a href="{{ url_for('admin_pengguna') }}" class="btn btn-warning btn-sm">Reset</a>
                 {% endif %}
             </form>
         </div>
@@ -223,43 +89,83 @@
             <table>
                 <thead>
                     <tr>
-                        <th>No</th>
-                        <th>Nama Lengkap</th>
-                        <th>Username</th>
-                        <th>Email</th>
-                        <th>Status</th>
-                        <th>Persetujuan</th>
+                        <th>Akun</th>
+                        <th>Email &amp; Keamanan Sandi</th>
+                        <th>Role</th>
+                        <th>Persetujuan Reset Sandi</th>
+                        <th>Kelola</th>
                     </tr>
                 </thead>
                 <tbody>
                     {% for u in list_pengguna %}
                     <tr>
-                        <td>{{ loop.index }}</td>
-                        <td><strong>{{ u.nama }}</strong></td>
-                        <td>@{{ u.username }}</td>
-                        <td>{{ u.email }}</td>
-                        <td><span class="status-badge status-{{ u.status_verifikasi }}">{{ u.status_verifikasi }}</span></td>
                         <td>
-                            <div class="action-group">
-                                {% if u.status_verifikasi != 'disetujui' %}
-                                <form action="{{ url_for('pengelola_verifikasi_aksi', id=u.id, aksi='disetujui') }}" method="POST">
-                                    <button type="submit" class="btn btn-primary btn-sm">✓ Setujui</button>
-                                </form>
+                            <div style="display:flex; align-items:center; gap:10px;">
+                                {% if u.foto %}
+                                    <img src="{{ url_for('static', filename='uploads/profil/' + u.foto) }}" class="mini-avatar" alt="Foto">
+                                {% else %}
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="#181c24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
                                 {% endif %}
-                                {% if u.status_verifikasi != 'ditolak' %}
-                                <form action="{{ url_for('pengelola_verifikasi_aksi', id=u.id, aksi='ditolak') }}" method="POST">
-                                    <button type="submit" class="btn btn-danger btn-sm">✕ Tolak</button>
-                                </form>
-                                {% endif %}
+                                <div>
+                                    <strong>{{ u.nama }}</strong><br>
+                                    <small style="color:#6b7280;">@{{ u.username }}</small>
+                                    {% if u.minta_reset == 1 %}
+                                        <br><span class="badge-reset">Minta Reset Sandi</span>
+                                    {% elif u.minta_reset == 2 %}
+                                        <br><span class="badge-reset-ok">Reset Disetujui</span>
+                                    {% endif %}
+                                </div>
                             </div>
+                        </td>
+                        <td>
+                            <strong>{{ u.email }}</strong><br>
+                            <small style="color:#4b5563; font-weight:600;">•••••••• (Sandi Aman)</small>
+                        </td>
+                        <td>
+                            <span class="role-badge role-{{ u.role }}">{{ u.role }}</span>
+                        </td>
+                        <td>
+                            {% if u.id != session.get('user_id') and u.role != 'admin' %}
+                                {% if u.minta_reset == 1 %}
+                                <form action="{{ url_for('admin_izinkan_reset', id=u.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-primary btn-sm">✓ Setujui Reset</button>
+                                </form>
+                                {% elif u.minta_reset == 2 %}
+                                <small style="color:#047857; font-weight:700;">Menunggu buat sandi baru</small>
+                                {% else %}
+                                <form action="{{ url_for('admin_izinkan_reset', id=u.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-warning btn-sm">Izinkan Reset</button>
+                                </form>
+                                {% endif %}
+                            {% else %}
+                                <small style="color:#6b7280;">-</small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if u.id != session.get('user_id') and u.role != 'admin' %}
+                            <div class="action-group">
+                                <form action="{{ url_for('admin_ubah_role', id=u.id) }}" method="POST" class="inline-form">
+                                    <select name="role" class="inline-input" style="width:96px;">
+                                        <option value="pengguna" {% if u.role == 'pengguna' %}selected{% endif %}>Pengguna</option>
+                                        <option value="tamu" {% if u.role == 'tamu' %}selected{% endif %}>Tamu</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-info btn-sm">Ubah</button>
+                                </form>
+                                <form action="{{ url_for('admin_hapus_pengguna', id=u.id) }}" method="POST" onsubmit="return confirm('Hapus akun {{ u.nama }}?');">
+                                    <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+                                </form>
+                            </div>
+                            {% else %}
+                            <small style="color:#6b7280;">Akun Admin</small>
+                            {% endif %}
                         </td>
                     </tr>
                     {% else %}
-                    <tr><td colspan="6" style="text-align:center; color:#777;">Belum ada akun user yang mendaftar.</td></tr>
+                    <tr><td colspan="5" style="text-align:center; color:#777;">Tidak ada akun ditemukan.</td></tr>
                     {% endfor %}
                 </tbody>
             </table>
         </div>
     </div>
-{% endif %}
+</div>
 {% endblock %}

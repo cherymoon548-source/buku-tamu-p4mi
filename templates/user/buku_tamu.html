@@ -10,7 +10,11 @@
 <div class="card">
     <div class="card-title">Form Kunjungan Tamu P4MI</div>
     <p style="margin-bottom: 16px; color: #5b6d6d; font-size: 0.9rem;">
-        Mengisi sebagai: <strong>{{ tamu.nama }}</strong> (NIK: {{ tamu.nik }})
+        {% if tamu %}
+            Mengisi sebagai: <strong>{{ tamu.nama }}</strong> (NIK: {{ tamu.nik }})
+        {% else %}
+            Mengisi sebagai: <strong>{{ session.get('nama') }}</strong> <span style="color:#8b95a5;">(Data Diri belum dilengkapi — opsional)</span>
+        {% endif %}
     </p>
 
     <form action="{{ url_for('user_buku_tamu') }}" method="POST">

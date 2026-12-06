@@ -10,13 +10,13 @@
 <div class="welcome-banner">
     <div>
         <h2>Selamat Datang, {{ session.get('nama') }}!</h2>
-        <p>Sistem Pelayanan Buku Tamu P4MI. Silakan lengkapi data diri sebelum mengisi buku tamu.</p>
+        <p>Sistem Pelayanan Buku Tamu P4MI. Anda dapat langsung mengisi buku tamu, atau melengkapi data diri secara opsional.</p>
     </div>
     <div>
         {% if tamu %}
             <span class="badge-status badge-lengkap">✓ Data Diri Lengkap</span>
         {% else %}
-            <span class="badge-status badge-belum">! Data Diri Belum Diisi</span>
+            <span class="badge-status badge-belum">Data Diri Belum Diisi (Opsional)</span>
         {% endif %}
     </div>
 </div>
@@ -34,7 +34,7 @@
     <div class="stat-card">
         <div>
             <div class="stat-number">{{ 'Sudah' if tamu else 'Belum' }}</div>
-            <div class="stat-label">Status Biodata Tamu</div>
+            <div class="stat-label">Status Biodata Tamu (Opsional)</div>
         </div>
         <div class="stat-icon">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="#181c24"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zM9 8a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm4 8H5v-1c0-1.33 2.67-2 4-2s4 .67 4 2v1zm6-2h-4v-2h4v2zm0-4h-4V8h4v2z"/></svg>
@@ -45,11 +45,11 @@
 <div class="card">
     <div class="card-title">Aksi Cepat</div>
     <div class="quick-actions">
-        <a href="{{ url_for('user_data_diri') }}" class="btn btn-primary">
-            {{ 'Perbarui Data Diri' if tamu else 'Lengkapi Data Diri Sekarang' }}
-        </a>
         <a href="{{ url_for('user_buku_tamu') }}" class="btn btn-info">Isi Buku Tamu</a>
         <a href="{{ url_for('user_riwayat') }}" class="btn btn-warning">Lihat Riwayat Kunjungan</a>
+        <a href="{{ url_for('user_data_diri') }}" class="btn btn-primary">
+            {{ 'Perbarui Data Diri' if tamu else 'Isi Data Diri (Opsional)' }}
+        </a>
     </div>
 </div>
 {% endblock %}

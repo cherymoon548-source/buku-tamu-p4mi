@@ -1,19 +1,30 @@
 {% extends 'base.html' %}
-{% block title %}Data Tamu - Buku Tamu P4MI{% endblock %}
-{% block page_title %}Data Tamu P4MI{% endblock %}
+{% block title %}Tamu Mendaftar & Data Diri - Buku Tamu P4MI{% endblock %}
+{% block page_title %}Tamu Mendaftar &amp; Data Diri{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
+<style>
+    .badge-ln { background: #fef08a; color: #854d0e; border: 1px solid #f59e0b; padding: 3px 9px; border-radius: 14px; font-size: 0.72rem; font-weight: 800; display: inline-block; }
+    .badge-umum { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 3px 9px; border-radius: 14px; font-size: 0.72rem; font-weight: 800; display: inline-block; }
+    .badge-sudah { background: #ecfdf5; color: #047857; border: 1px solid #10b981; padding: 3px 9px; border-radius: 14px; font-size: 0.72rem; font-weight: 700; display: inline-block; }
+    .badge-belum { background: #f3f4f6; color: #6b7280; border: 1px solid #d1d5db; padding: 3px 9px; border-radius: 14px; font-size: 0.72rem; font-weight: 700; display: inline-block; }
+</style>
 {% endblock %}
 
 {% block content %}
-<div class="card">
+<div class="card" style="margin-bottom: 22px;">
     <div class="toolbar">
-        <div class="card-title" style="margin-bottom:0; border:none; padding:0;">Daftar Tamu Terdaftar</div>
+        <div class="card-title" style="margin-bottom:0; border:none; padding:0;">1. Daftar Tamu Mendaftar (Akun &amp; Kategori Role)</div>
         <form action="{{ url_for('admin_data_tamu') }}" method="GET" class="search-form">
-            <input type="text" name="q" value="{{ keyword }}" placeholder="Cari nama atau NIK...">
+            <select name="role" style="padding:9px 12px; border:1.5px solid #e5e7eb; border-radius:10px; font-size:0.86rem; background:#fafafa;">
+                <option value="">Semua Role Tamu</option>
+                <option value="tamu_luar_negeri" {% if filter_role == 'tamu_luar_negeri' %}selected{% endif %}>Tamu Luar Negeri</option>
+                <option value="tamu_umum" {% if filter_role == 'tamu_umum' %}selected{% endif %}>Tamu Kunjungan Umum</option>
+            </select>
+            <input type="text" name="q" value="{{ keyword }}" placeholder="Cari nama, email, NIK...">
             <button type="submit" class="btn btn-primary btn-sm">Cari</button>
-            {% if keyword %}
+            {% if keyword or filter_role %}
                 <a href="{{ url_for('admin_data_tamu') }}" class="btn btn-warning btn-sm">Reset</a>
             {% endif %}
         </form>
@@ -24,8 +35,61 @@
             <thead>
                 <tr>
                     <th>No</th>
+                    <th>Nama Lengkap</th>
+                    <th>Email</th>
+                    <th>Role / Kategori</th>
+                    <th>Status Data Diri</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for a in list_tamu_akun %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><strong>{{ a.nama }}</strong><br><small style="color:#6b7280;">@{{ a.username }}</small></td>
+                    <td>{{ a.email }}</td>
+                    <td>
+                        {% if a.role_tamu == 'tamu_luar_negeri' %}
+                            <span class="badge-ln">Tamu - Tujuan Luar Negeri</span>
+                        {% else %}
+                            <span class="badge-umum">Tamu - Kunjungan Umum</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if a.tamu_id %}
+                            <span class="badge-sudah">✓ Sudah Isi Data Diri</span>
+                        {% else %}
+                            <span class="badge-belum">Belum Isi Data Diri</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if a.tamu_id %}
+                            <a href="{{ url_for('admin_detail_tamu', id=a.tamu_id) }}" class="btn btn-info btn-sm">Detail Biodata</a>
+                        {% else %}
+                            <small style="color:#6b7280;">Hanya Buku Tamu</small>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align:center; color:#777;">Belum ada akun tamu yang mendaftar.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-title">2. Daftar Tamu yang Mengisi Data Diri Lengkap</div>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>No</th>
                     <th>NIK</th>
                     <th>Nama Lengkap</th>
+                    <th>Role</th>
                     <th>No. HP</th>
                     <th>Negara Tujuan</th>
                     <th>Profesi</th>
@@ -38,13 +102,20 @@
                     <td>{{ loop.index }}</td>
                     <td>{{ t.nik }}</td>
                     <td><strong>{{ t.nama }}</strong></td>
+                    <td>
+                        {% if t.role_tamu == 'tamu_luar_negeri' %}
+                            <span class="badge-ln">Luar Negeri</span>
+                        {% else %}
+                            <span class="badge-umum">Umum</span>
+                        {% endif %}
+                    </td>
                     <td>{{ t.no_hp }}</td>
                     <td>{{ t.nama_negara if t.nama_negara else '-' }}</td>
                     <td>{{ t.nama_profesi if t.nama_profesi else '-' }}</td>
                     <td>
                         <div class="action-group">
                             <a href="{{ url_for('admin_detail_tamu', id=t.id) }}" class="btn btn-info btn-sm">Detail</a>
-                            <form action="{{ url_for('admin_hapus_tamu', id=t.id) }}" method="POST" onsubmit="return confirm('Hapus data tamu ini beserta riwayat kunjungannya?');">
+                            <form action="{{ url_for('admin_hapus_tamu', id=t.id) }}" method="POST" onsubmit="return confirm('Hapus biodata tamu ini beserta riwayat kunjungannya?');">
                                 <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
                             </form>
                         </div>
@@ -52,7 +123,7 @@
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="7" style="text-align:center; color:#777;">Data tamu belum tersedia.</td>
+                    <td colspan="8" style="text-align:center; color:#777;">Belum ada tamu yang mengisi data diri.</td>
                 </tr>
                 {% endfor %}
             </tbody>
