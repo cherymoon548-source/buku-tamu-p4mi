@@ -604,7 +604,6 @@ def admin_data_tamu():
     cur.execute(query_akun, tuple(params_akun))
     list_tamu_akun = cur.fetchall()
 
-    # 2. Daftar Tamu yang Mengisi Data Diri Lengkap
     query = """
         SELECT t.*, COALESCE(u.role, 'tamu_luar_negeri') AS role_tamu,
                n.nama_negara, p.nama_profesi, pd.nama_pendidikan
