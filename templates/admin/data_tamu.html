@@ -15,7 +15,7 @@
 {% block content %}
 <div class="card" style="margin-bottom: 22px;">
     <div class="toolbar">
-        <div class="card-title" style="margin-bottom:0; border:none; padding:0;">1. Daftar Tamu Mendaftar (Akun &amp; Kategori Role)</div>
+        <div class="card-title" style="margin-bottom:0; border:none; padding:0;">1. Daftar Tamu Mendaftar (Akun, Role &amp; Riwayat)</div>
         <form action="{{ url_for('admin_data_tamu') }}" method="GET" class="search-form">
             <select name="role" style="padding:9px 12px; border:1.5px solid #e5e7eb; border-radius:10px; font-size:0.86rem; background:#fafafa;">
                 <option value="">Semua Role Tamu</option>
@@ -39,6 +39,7 @@
                     <th>Email</th>
                     <th>Role / Kategori</th>
                     <th>Status Data Diri</th>
+                    <th>Riwayat Kunjungan</th>
                     <th>Aksi</th>
                 </tr>
             </thead>
@@ -63,16 +64,20 @@
                         {% endif %}
                     </td>
                     <td>
-                        {% if a.tamu_id %}
-                            <a href="{{ url_for('admin_detail_tamu', id=a.tamu_id) }}" class="btn btn-info btn-sm">Detail Biodata</a>
-                        {% else %}
-                            <small style="color:#6b7280;">Hanya Buku Tamu</small>
-                        {% endif %}
+                        <strong>{{ a.total_kunjungan }}</strong> Kunjungan
+                    </td>
+                    <td>
+                        <div class="action-group">
+                            <a href="{{ url_for('admin_data_kunjungan', user_id=a.user_id) }}" class="btn btn-warning btn-sm">Lihat Riwayat</a>
+                            {% if a.tamu_id %}
+                                <a href="{{ url_for('admin_detail_tamu', id=a.tamu_id) }}" class="btn btn-info btn-sm">Detail Biodata</a>
+                            {% endif %}
+                        </div>
                     </td>
                 </tr>
                 {% else %}
                 <tr>
-                    <td colspan="6" style="text-align:center; color:#777;">Belum ada akun tamu yang mendaftar.</td>
+                    <td colspan="7" style="text-align:center; color:#777;">Belum ada akun tamu yang mendaftar.</td>
                 </tr>
                 {% endfor %}
             </tbody>

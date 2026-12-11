@@ -7,6 +7,8 @@
 <style>
     .badge-ln { background: #fef08a; color: #854d0e; border: 1px solid #f59e0b; padding: 2px 8px; border-radius: 14px; font-size: 0.7rem; font-weight: 800; display: inline-block; }
     .badge-umum { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; padding: 2px 8px; border-radius: 14px; font-size: 0.7rem; font-weight: 800; display: inline-block; }
+    .qr-desk-box { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .qr-frame { background: #ffffff; padding: 12px; border: 2px solid #f5b800; border-radius: 14px; display: inline-block; }
 </style>
 {% endblock %}
 
@@ -135,4 +137,43 @@
         </div>
     </div>
 </div>
+
+<div class="card" style="margin-top: 22px;">
+    <div class="card-title">QR Code Meja Resepsionis (Scan Tamu dari HP)</div>
+    <div class="qr-desk-box">
+        <div class="qr-frame">
+            <div id="qr-meja"></div>
+        </div>
+        <div>
+            <p style="margin:0 0 8px 0; font-weight:700; color:#181c24;">Scan QR Code ini untuk langsung membuka Buku Tamu P4MI</p>
+            <p style="margin:0 0 12px 0; font-size:0.88rem; color:#4b5563;">
+                Link akses: <strong style="color:#b88100;">{{ qr_url }}</strong><br>
+                <small style="color:#6b7280;">Pastikan HP tamu terhubung di jaringan Wi-Fi / hotspot yang sama dengan laptop ini.</small>
+            </p>
+            <button type="button" onclick="downloadQR()" class="btn btn-primary btn-sm">Download QR (PNG) untuk Cetak Meja</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+    new QRCode(document.getElementById("qr-meja"), {
+        text: "{{ qr_url }}",
+        width: 150,
+        height: 150,
+        colorDark: "#181c24",
+        colorLight: "#ffffff"
+    });
+
+    function downloadQR() {
+        const canvas = document.querySelector('#qr-meja canvas');
+        const img = document.querySelector('#qr-meja img');
+        const url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : '');
+        if (!url) return;
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'QR_Buku_Tamu_P4MI.png';
+        a.click();
+    }
+</script>
 {% endblock %}

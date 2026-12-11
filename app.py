@@ -1,4 +1,5 @@
 import os
+import socket
 from datetime import date, datetime
 from functools import wraps
 from flask import Flask, render_template, request, redirect, url_for, session, flash
@@ -25,6 +26,21 @@ NAMA_BULAN = {
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def get_access_url():
+    host = request.host
+    if host.startswith('127.0.0.1') or host.startswith('localhost'):
+        port = host.split(':')[1] if ':' in host else '5000'
+        try:
+            s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            s.connect(('8.8.8.8', 80))
+            ip = s.getsockname()[0]
+            s.close()
+            return f"http://{ip}:{port}"
+        except Exception:
+            return request.url_root.rstrip('/')
+    return request.url_root.rstrip('/')
 
 
 @app.before_request
@@ -73,6 +89,7 @@ def auto_setup_awal():
         if not cur.fetchone():
             cur.execute("ALTER TABLE tabel_user ADD COLUMN minta_reset TINYINT(1) NOT NULL DEFAULT 0")
 
+        # Penyesuaian tabel_kunjungan agar Buku Tamu bisa diisi tanpa wajib Data Diri dulu
         cur.execute("SHOW COLUMNS FROM tabel_kunjungan LIKE 'user_id'")
         if not cur.fetchone():
             cur.execute("ALTER TABLE tabel_kunjungan ADD COLUMN user_id INT NULL AFTER id")
@@ -178,7 +195,7 @@ def admin_only_required(f):
 
 @app.route('/')
 def index():
-    return render_template('landing.html')
+    return render_template('landing.html', qr_url=get_access_url())
 
 
 @app.route('/login', methods=['GET', 'POST'])
@@ -355,6 +372,10 @@ def user_dashboard():
 @app.route('/user/data-diri', methods=['GET', 'POST'])
 @login_required
 def user_data_diri():
+    if session.get('role') == 'tamu_umum':
+        flash('Menu Data Diri khusus untuk akun Tamu Tujuan Luar Negeri. Anda bisa langsung mengisi Buku Tamu.', 'info')
+        return redirect(url_for('user_dashboard'))
+
     cur = mysql.connection.cursor()
     cur.execute("SELECT * FROM tabel_tamu WHERE user_id = %s", (session['user_id'],))
     tamu = cur.fetchone()
@@ -572,7 +593,8 @@ def admin_dashboard():
         kunjungan_hari_ini=kunjungan_hari_ini,
         total_pengguna=total_pengguna,
         kunjungan_terbaru=kunjungan_terbaru,
-        rekap_negara=rekap_negara
+        rekap_negara=rekap_negara,
+        qr_url=get_access_url()
     )
 
 
@@ -583,10 +605,10 @@ def admin_data_tamu():
     filter_role = request.args.get('role', '').strip()
     cur = mysql.connection.cursor()
 
-    # 1. Daftar Tamu Mendaftar (semua akun tamu + role-nya + status data diri)
     query_akun = """
         SELECT u.id AS user_id, u.nama, u.username, u.email, u.role AS role_tamu,
-               t.id AS tamu_id, t.nik, t.no_hp, n.nama_negara
+               t.id AS tamu_id, t.nik, t.no_hp, n.nama_negara,
+               (SELECT COUNT(*) FROM tabel_kunjungan k WHERE k.user_id = u.id OR (t.id IS NOT NULL AND k.tamu_id = t.id)) AS total_kunjungan
         FROM tabel_user u
         LEFT JOIN tabel_tamu t ON t.user_id = u.id
         LEFT JOIN tabel_negara n ON t.negara_id = n.id
@@ -684,6 +706,7 @@ def admin_data_kunjungan():
     filter_tanggal = request.args.get('tanggal', '').strip()
     filter_tahun = request.args.get('tahun', '').strip()
     filter_role = request.args.get('role', '').strip()
+    filter_user_id = request.args.get('user_id', '').strip()
     cur = mysql.connection.cursor()
 
     cur.execute("SELECT YEAR(tanggal) AS tahun, COUNT(*) AS total FROM tabel_kunjungan GROUP BY YEAR(tanggal) ORDER BY tahun DESC")
@@ -705,6 +728,9 @@ def admin_data_kunjungan():
         WHERE 1=1
     """
     params = []
+    if filter_user_id.isdigit():
+        query += " AND k.user_id = %s"
+        params.append(int(filter_user_id))
     if filter_tahun.isdigit():
         query += " AND YEAR(k.tanggal) = %s"
         params.append(int(filter_tahun))
@@ -732,7 +758,8 @@ def admin_data_kunjungan():
         keyword=keyword,
         filter_tanggal=filter_tanggal,
         filter_tahun=filter_tahun,
-        filter_role=filter_role
+        filter_role=filter_role,
+        filter_user_id=filter_user_id
     )
 
 
@@ -1022,4 +1049,4 @@ def admin_hapus_pengguna(id):
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run(host='0.0.0.0', debug=True)
